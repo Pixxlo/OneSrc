@@ -661,13 +661,20 @@ function sitePlan() {
 let DIRT_TEX = null;
 function dirtPlan(finished) {
   if (DIRT_TEX) return DIRT_TEX;
-  const { bx0, bz0, W, D, S } = SITE, src = finished.image, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
-  const g = c.getContext('2d'), r = rng(77), Z = (z) => (z - bz0) * S;
-  g.fillStyle = '#928672'; g.fillRect(0, 0, c.width, c.height);
-  for (let i = 0; i < 12; i++) { const gx = r() * c.width, gz = r() * c.height, rad = (3 + r() * 6) * S, gr = g.createRadialGradient(gx, gz, 0, gx, gz, rad); gr.addColorStop(0, i % 2 ? 'rgba(178,168,150,.22)' : 'rgba(84,74,60,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(gx - rad, gz - rad, rad * 2, rad * 2); }
-  for (let i = 0; i < 70000; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '200,190,172' : '58,50,40'},${0.05 + r() * 0.08})`; g.fillRect(r() * c.width, r() * c.height, 1 + r() * 3, 1 + r() * 2); }
-  g.strokeStyle = 'rgba(66,58,46,.2)'; g.lineWidth = 0.32 * S; g.lineCap = 'round';
-  for (const dx of [0, 1.7]) { g.beginPath(); g.moveTo((2.2 + dx - bx0) * S, Z(19.7)); g.bezierCurveTo((2.4 + dx - bx0) * S, Z(13), (3.4 + dx - bx0) * S, Z(9), (3 + dx - bx0) * S, Z(6.4)); g.stroke(); }
+  const { bx0, bz0, S } = SITE, src = finished.image, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'), r = rng(77), X = (x) => (x - bx0) * S, Z = (z) => (z - bz0) * S;
+  const dots = (n, light, dark, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${r() > 0.5 ? light : dark},${a * (0.5 + r())})`; g.fillRect(r() * c.width, r() * c.height, 1 + r() * 3, 1 + r() * 3); } };
+  // the lot before the build: rough grass
+  g.fillStyle = '#858c6b'; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 14; i++) { const gx = r() * c.width, gz = r() * c.height, rad = (3 + r() * 6) * S, gr = g.createRadialGradient(gx, gz, 0, gx, gz, rad); gr.addColorStop(0, i % 2 ? 'rgba(160,160,118,.26)' : 'rgba(82,96,66,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(gx - rad, gz - rad, rad * 2, rad * 2); }
+  dots(80000, '206,204,160', '50,62,40', 0.08);
+  // a graded pad for the house, and a gravel entrance from the street
+  const pad = () => { g.beginPath(); g.moveTo(X(-7.2), Z(-9.6)); g.lineTo(X(9.8), Z(-9.6)); g.quadraticCurveTo(X(10.9), Z(-9.6), X(10.9), Z(-8.5)); g.lineTo(X(10.9), Z(6.6)); g.quadraticCurveTo(X(10.9), Z(7.8), X(9.8), Z(7.8)); g.lineTo(X(6.3), Z(7.8)); g.lineTo(X(6.6), Z(19.75)); g.lineTo(X(-0.9), Z(19.75)); g.lineTo(X(-0.6), Z(7.8)); g.lineTo(X(-7.2), Z(7.8)); g.quadraticCurveTo(X(-8.4), Z(7.8), X(-8.4), Z(6.6)); g.lineTo(X(-8.4), Z(-8.5)); g.quadraticCurveTo(X(-8.4), Z(-9.6), X(-7.2), Z(-9.6)); g.closePath(); };
+  g.save(); g.shadowColor = '#a39883'; g.shadowBlur = 0.9 * S; g.fillStyle = '#a39883'; pad(); g.fill(); g.restore();
+  g.save(); pad(); g.clip(); dots(26000, '214,205,186', '70,60,46', 0.09); g.restore();
+  g.strokeStyle = 'rgba(70,60,46,.2)'; g.lineWidth = 0.3 * S; g.lineCap = 'round';
+  for (const dx of [0, 1.9]) { g.beginPath(); g.moveTo(X(1.9 + dx), Z(19.6)); g.bezierCurveTo(X(2.0 + dx), Z(14), X(2.6 + dx), Z(10), X(2.3 + dx), Z(6.6)); g.stroke(); }
+  // keep the street, curb and gutter from the finished plan
   g.drawImage(src, 0, Z(19.75), c.width, c.height - Z(19.75), 0, Z(19.75), c.width, c.height - Z(19.75));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
   return (DIRT_TEX = t);
@@ -919,6 +926,7 @@ export function createHomeView(el, opts = {}) {
     lampLights.forEach((l, i) => { const p = kit.lamps[i]; l.visible = !!p; if (p) l.position.set(p.x + kit.house.position.x, p.y, p.z); });
     if (info.target) target.set(...info.target); else target.set(0, walkout ? 0.5 : 1.3, 1.1);
     catcher.position.y = (info.bottom != null ? info.bottom : -kit.depth) - 0.01;
+    catcher.visible = !real; // the surveyed block stands alone: a floor shadow only shows as stray slivers beside it
     const sb = info.shadow || 30; Object.assign(sun.shadow.camera, { left: -sb, right: sb, top: sb, bottom: -sb }); sun.shadow.camera.updateProjectionMatrix();
     fit();
     if (opts.build) applyBuild(buildCur);
@@ -983,7 +991,7 @@ export function createHomeView(el, opts = {}) {
     glow = night;
     mats.glassOn.emissiveIntensity = glow * 2.4; mats.glassOff.emissiveIntensity = glow * 0.12; mats.lamp.emissiveIntensity = glow * 5;
     lampLights.forEach((l) => (l.intensity = glow * 10));
-    catcher.material.opacity = lerp(0.15, 0.3, night);
+    catcher.material.opacity = lerp(lerp(0.15, 0.03, warm), 0.1, night);
     dirty = shadowDirty = true;
   }
   const SK = Object.assign({ day: '#DCDDD8', gold: '#E6D2B8', dusk: '#55647A', night: '#131C25' }, opts.sky || {});

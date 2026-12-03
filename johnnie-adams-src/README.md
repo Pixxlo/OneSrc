@@ -9,7 +9,7 @@ npm install
 npm run build        # writes dist-site/
 ```
 
-Copy everything in `dist-site/` into `johnnie-adams/` on `main` to publish.
+Copy everything in `dist-site/` into `johnnie-adams/` on `main` to publish. The build stamps each stylesheet and script link with a hash of the file, so browsers pick up changes right away.
 
 ## Layout
 
@@ -17,9 +17,9 @@ Copy everything in `dist-site/` into `johnnie-adams/` on `main` to publish.
 - `site/pages/*.html`: one file per page; the JSON comment on line 1 sets the title, nav item, scripts and extra CSS
 - `site/css/site.css`: all page styles (gray palette, Albert Sans); `site/css/map.css`: map styles
 - `site/js/`: one script per page plus shared helpers
-  - `home.js`: the model home build animation on the home page
+  - `home.js`: the model home build on the home page; the frame stays pinned and scroll position drives each stage
   - `plans.js`: plan list, filters and payment estimate
-  - `design.js`: the 3D design studio
+  - `design.js`: the 3D design studio (siding, door, time of day)
   - `oak-run.js`: the Oak Run map (Leaflet, OpenStreetMap tiles)
   - `contact.js`: the tour request form (demo only, sends nothing)
   - `data.js`: plan specs and starting prices

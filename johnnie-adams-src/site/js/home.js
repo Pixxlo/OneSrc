@@ -2,76 +2,86 @@ import './common.js';
 import { createHomeView, MODEL_PALETTE } from '../../src/scene.js';
 import { $, $$, watch, reduceMotion, SKY } from './util.js';
 
-// The home page opens on the Oak Run model home building itself, one stage at a time.
-const STAGES = [
-  ['Foundation', 'It starts where Johnnie did. He owned a concrete foundation and flatwork company before he built homes.'],
-  ['Framing', 'Walls go up and the roof trusses drop in. This is the week a lot starts to look like a home.'],
-  ['Closed in', 'Roof, sheathing and windows seal the house so work can move inside.'],
-  ['Finishes', 'Siding, stone and trim. Trim packages and cabinetry many builders sell as upgrades come standard here.'],
-  ['Keys', 'Johnnie oversees each home personally, start to finish. Then the porch light is yours.'],
-];
-const DUR = [2300, 2700, 2500, 2800, 2800]; // milliseconds per stage
+// The model home builds as the page scrolls. The frame stays pinned and scroll position is the only state:
+// the foundation pours once on load, then scrolling runs framing, closing in, finishes and keys.
+const section = $('#build'), pin = $('.build-pin', section), viewer = $('#buildViewer');
+const panels = $$('#panels .panel'), ticks = $$('#ticks button'), cue = $('#cue');
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+let view = null, intro = 1, stage = 0, queued = false, glide = 0;
 
-const viewer = $('#buildViewer');
-const buttons = $$('#stages button');
-const text = $('#stageText');
-let view = null, t = 0, raf = 0, shown = 0;
-
-function paint() {
-  const stage = Math.max(0, Math.min(4, Math.ceil(t - 1e-4) - 1));
-  buttons.forEach((b, i) => {
-    b.style.setProperty('--p', Math.max(0, Math.min(1, t - i)).toFixed(3));
-    b.setAttribute('aria-pressed', String(i === stage));
-  });
-  if (stage !== shown) { shown = stage; text.innerHTML = `<strong>${STAGES[stage][0]}.</strong> ${STAGES[stage][1]}`; }
+const pinTop = () => parseFloat(getComputedStyle(pin).top) || 0;
+const travel = () => section.offsetHeight - pin.offsetHeight;
+function progress() {
+  const d = travel();
+  return d > 0 ? clamp01((pinTop() - section.getBoundingClientRect().top) / d) : 0;
 }
-function set(v) { t = v; if (view) view.build(t); paint(); }
+const buildAt = (p) => (p > 0.002 ? 1 + 4 * p : intro);
 
-// Animate t toward `target`, spending DUR[i] on each stage it passes through.
-function playTo(target) {
-  cancelAnimationFrame(raf);
-  const dir = Math.sign(target - t); if (!dir) return;
-  const segs = []; let a = t;
-  while ((target - a) * dir > 1e-6) {
-    const i = Math.max(0, Math.min(4, dir > 0 ? Math.floor(a + 1e-6) : Math.ceil(a - 1e-6) - 1));
-    const b = dir > 0 ? Math.min(target, i + 1) : Math.max(target, i);
-    segs.push([a, b, Math.abs(b - a) * DUR[i]]); a = b;
+function update() {
+  queued = false;
+  const p = progress(), t = buildAt(p);
+  if (view) view.build(t);
+  ticks.forEach((b, i) => b.firstElementChild.style.setProperty('--p', clamp01(t - i).toFixed(3)));
+  const now = t <= 1.05 ? 0 : Math.min(4, Math.ceil(t - 0.001) - 1);
+  if (now !== stage) {
+    stage = now;
+    panels.forEach((el, i) => el.classList.toggle('on', i === stage));
+    ticks.forEach((b, i) => (i === stage ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
   }
-  let k = 0, t0 = performance.now();
-  const tick = (now) => {
-    while (k < segs.length && now - t0 >= segs[k][2]) { t0 += segs[k][2]; k++; }
-    if (k >= segs.length) { set(target); return; }
-    const [sa, sb, sd] = segs[k];
-    set(sa + (sb - sa) * ((now - t0) / sd));
-    raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
+  cue.classList.toggle('gone', p > 0.002);
 }
-// Show one stage being built: snap to its start, then play it.
-function showStage(from, to) {
-  cancelAnimationFrame(raf);
-  t = from; if (view) view.buildNow(from); paint();
-  if (reduceMotion()) { t = to; if (view) view.buildNow(to); paint(); return; }
-  playTo(to);
+function onScroll() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+
+// A stage marker scrolls the page to that stage, so the build plays up to it.
+function glideTo(i) {
+  cancelAnimationFrame(glide);
+  const start = window.scrollY;
+  const stop = i === 4 ? 1 : (i - 0.03) / 4; // just short of the next stage, so this one stays on screen
+  const end = i === 0 ? 0 : Math.round(start + section.getBoundingClientRect().top - pinTop() + stop * travel());
+  if (reduceMotion()) { window.scrollTo(0, end); return; }
+  const ms = Math.max(500, Math.min(4200, (Math.abs(end - start) / (travel() / 4)) * 1100)), t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms);
+    window.scrollTo(0, start + (end - start) * ease(k));
+    if (k < 1) glide = requestAnimationFrame(step);
+  };
+  glide = requestAnimationFrame(step);
+}
+ticks.forEach((b, i) => b.addEventListener('click', () => glideTo(i)));
+['wheel', 'touchstart', 'keydown'].forEach((name) => window.addEventListener(name, () => cancelAnimationFrame(glide), { passive: true }));
+
+function playIntro() {
+  if (reduceMotion() || progress() > 0.002) return;
+  intro = 0;
+  const t0 = performance.now() + 450;
+  const step = (now) => {
+    const k = clamp01((now - t0) / 2300);
+    intro = ease(k);
+    update();
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
-buttons.forEach((b, i) => b.addEventListener('click', () => showStage(i, i + 1)));
-$('#replay').addEventListener('click', () => showStage(0, 5));
-viewer.addEventListener('homeview:touched', () => $('#buildHint').classList.add('gone'), { once: true });
-paint();
+ticks[0].setAttribute('aria-current', 'step');
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+update();
 
 watch(viewer, () => {
   const wide = window.innerWidth > 900;
   view = createHomeView(viewer, {
     type: 'model', palette: MODEL_PALETTE, build: true, spin: 0.03,
-    az: wide ? 0.3 : 0.2, el: 0.3, fill: wide ? 0.6 : 0.72, shiftY: wide ? 0.035 : 0.06,
+    az: 0.14, el: 0.3, fill: wide ? 0.53 : 0.65, shiftX: wide ? 0.12 : 0.1, shiftY: wide ? -0.14 : -0.08,
     sky: SKY,
     day: { az: 38, el: 36, warm: 0.25, night: 0 },
     dusk: { az: 78, el: 8, warm: 1, night: 0.68 },
     onSky: (css, dark) => { viewer.style.setProperty('--sky', css); viewer.classList.toggle('is-dark', dark); },
   });
   if (!view) return null;
-  if (reduceMotion()) { t = 5; view.buildNow(5); paint(); }
-  else { view.buildNow(0); setTimeout(() => playTo(5), 700); }
+  playIntro();
+  view.buildNow(buildAt(progress()));
+  update();
   return view;
 });
