@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Design studio | Johnnie Adams Homes (concept)</title>
-<meta name="description" content="Repaint the Oak Run model home in 3D and see it at any time of day. A concept by OneSrc.">
+<meta name="description" content="Try colors on the Oak Run model home in 3D. A concept by OneSrc.">
 <meta property="og:title" content="Design studio | Johnnie Adams Homes (concept)">
 <meta property="og:description" content="A website concept by OneSrc for Johnnie Adams Homes. Not the official Johnnie Adams Homes website.">
 <meta property="og:type" content="website">
@@ -17,12 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="concept-bar">
-  <div class="wrap">
-    <p>Concept site by OneSrc<span class="long">, not the official Johnnie Adams Homes website</span>.</p>
-    <a href="concept">About this concept</a>
-  </div>
-</div>
+<p class="concept-bar"><span>Concept by OneSrc. Not the official <span class="long">Johnnie Adams Homes </span>site.</span> <a href="concept">About</a></p>
 <header class="site-header">
   <div class="wrap">
     <a class="wordmark" href="./">Johnnie Adams Homes</a>
@@ -40,99 +35,48 @@
 </header>
 <main id="main">
 <section class="studio-page" aria-labelledby="h1">
-  <div class="wrap studio">
-    <div class="studio-head">
-      <h1 id="h1">Design studio</h1>
-      <p class="lede">Start with the Oak Run model home on its real lot. Change the colors, see it after dark, or try another style. Drag the model to look around back.</p>
-    </div>
-    <div class="viewer" id="studioViewer" tabindex="0" role="img" aria-label="3D model of a home that updates with the options you choose. Drag or use the arrow keys to turn it.">
-      <p class="viewer-tag" id="studioTag"><strong>Oak Run model home</strong>14960 S Red Bird St, Olathe</p>
-      <p class="viewer-fallback">The design studio needs WebGL, which this browser has turned off.</p>
-    </div>
-    <form class="controls" id="controls" autocomplete="off">
-      <fieldset>
-        <legend>Home</legend>
-        <div class="seg seg-grid">
-          <label><input type="radio" name="type" value="model" checked><span>Model home</span></label>
-          <label><input type="radio" name="type" value="ranch"><span>Ranch</span></label>
-          <label><input type="radio" name="type" value="two"><span>Two-story</span></label>
-          <label><input type="radio" name="type" value="reverse"><span>Reverse 1.5</span></label>
-        </div>
-      </fieldset>
-      <fieldset id="garageSet">
-        <legend>Garage <output id="garageNote" hidden>Three-car, as built</output></legend>
-        <div class="seg seg-grid">
-          <label><input type="radio" name="garage" value="2"><span>Two-car</span></label>
-          <label><input type="radio" name="garage" value="3" checked><span>Three-car</span></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Siding <output id="oSiding"></output></legend>
-        <div class="swatches" id="swSiding"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Roof <output id="oRoof"></output></legend>
-        <div class="swatches" id="swRoof"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Front door <output id="oDoor"></output></legend>
-        <div class="swatches" id="swDoor"></div>
-      </fieldset>
-      <label class="check"><input type="checkbox" name="stone" checked> Stone accents</label>
-      <div class="range">
-        <label class="lab" for="time">Time of day <output id="oTime"></output></label>
-        <input type="range" id="time" name="time" min="6" max="22" step="0.25" value="16.5">
-        <div class="ticks" aria-hidden="true"><span>6 am</span><span>Noon</span><span>10 pm</span></div>
-      </div>
-      <fieldset>
-        <legend>View</legend>
-        <div class="seg seg-4" id="views">
-          <button type="button" data-view="front">Front</button>
-          <button type="button" data-view="right">Corner</button>
-          <button type="button" data-view="back">Back</button>
-          <button type="button" data-view="above">Above</button>
-        </div>
-      </fieldset>
-    </form>
-  </div>
   <div class="wrap">
-    <p class="fine studio-foot">The model home is built from City of Olathe parcel lines, USGS lidar elevation, the listing photo and street-level views. The ranch, two-story and reverse 1.5 are stand-ins by style. With plan drawings, every plan can get a model like the model home.</p>
+    <div class="studio" id="studio">
+      <div class="viewer" id="studioViewer" tabindex="0" role="img" aria-label="3D model of the Oak Run model home. It updates with the colors and light you choose. Drag or use the arrow keys to turn it.">
+        <p class="viewer-fallback">The design studio needs WebGL, which this browser has turned off.</p>
+      </div>
+      <div class="studio-title">
+        <h1 id="h1">Design studio</h1>
+        <p>Pick a color, turn the house, see it at night.</p>
+      </div>
+      <form class="studio-bar" id="controls" autocomplete="off">
+        <div class="ctl" role="radiogroup" aria-labelledby="lSiding">
+          <span class="ctl-label" id="lSiding">Siding</span>
+          <div class="swatches" id="swSiding"></div>
+        </div>
+        <div class="ctl" role="radiogroup" aria-labelledby="lDoor">
+          <span class="ctl-label" id="lDoor">Door</span>
+          <div class="swatches" id="swDoor"></div>
+        </div>
+        <div class="ctl" role="radiogroup" aria-labelledby="lLight">
+          <span class="ctl-label" id="lLight">Light</span>
+          <div class="seg">
+            <label><input type="radio" name="light" value="day" checked><span>Day</span></label>
+            <label><input type="radio" name="light" value="dusk"><span>Dusk</span></label>
+            <label><input type="radio" name="light" value="night"><span>Night</span></label>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="wordmark" href="./">Johnnie Adams Homes</a>
-        <p>Building homes in the Kansas City area since 1992.</p>
-      </div>
-      <nav aria-label="Footer">
-        <h2>Explore</h2>
-        <ul>
-          <li><a href="plans">Plans</a></li>
-          <li><a href="design">Design studio</a></li>
-          <li><a href="oak-run">Oak Run</a></li>
-          <li><a href="story">Our story</a></li>
-        </ul>
-      </nav>
-      <div>
-        <h2>Model home</h2>
-        <address>14960 S Red Bird St<br>Olathe, KS 66061</address>
-      </div>
-      <div>
-        <h2>Contact</h2>
-        <ul>
-          <li><a href="tel:+18166073151">(816) 607-3151</a></li>
-          <li><a href="mailto:info@johnnieadamshomes.com">info@johnnieadamshomes.com</a></li>
-          <li><a href="contact">Schedule a tour</a></li>
-        </ul>
-      </div>
+    <div class="foot-row">
+      <a class="wordmark" href="./">Johnnie Adams Homes</a>
+      <ul>
+        <li><a href="tel:+18166073151">(816) 607-3151</a></li>
+        <li><a href="mailto:info@johnnieadamshomes.com">info@johnnieadamshomes.com</a></li>
+        <li>14960 S Red Bird St, Olathe, KS</li>
+      </ul>
     </div>
-    <div class="foot-note">
-      <p>This is a design concept by OneSrc. It is not the official Johnnie Adams Homes website and is not affiliated with or endorsed by Johnnie Adams Homes. The builder's own site is <a href="https://johnnieadamshomes.com" rel="noopener">johnnieadamshomes.com</a>.</p>
-      <p>Facts, plans and starting prices come from the builder's website, oakrunolathe.com and public listings as of December 2026, and may have changed. Lot outline: City of Olathe GIS. Elevation: USGS 3D Elevation Program. Map data: OpenStreetMap contributors.</p>
-    </div>
+    <p class="foot-note">A design concept by OneSrc. This is not the official Johnnie Adams Homes website, and it is not affiliated with or endorsed by Johnnie Adams Homes. <a href="concept">About this concept</a></p>
   </div>
 </footer>
 <script type="module" src="assets/js/design.js"></script>

@@ -17,12 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="concept-bar">
-  <div class="wrap">
-    <p>Concept site by OneSrc<span class="long">, not the official Johnnie Adams Homes website</span>.</p>
-    <a href="concept">About this concept</a>
-  </div>
-</div>
+<p class="concept-bar"><span>Concept by OneSrc. Not the official <span class="long">Johnnie Adams Homes </span>site.</span> <a href="concept">About</a></p>
 <header class="site-header">
   <div class="wrap">
     <a class="wordmark" href="./">Johnnie Adams Homes</a>
@@ -39,130 +34,59 @@
   </div>
 </header>
 <main id="main">
-<section class="hero" aria-labelledby="h1">
-  <div class="wrap hero-grid">
-    <div class="hero-intro">
-      <h1 id="h1">Foundations first.</h1>
-      <p class="lede">Johnnie Adams owned a concrete foundation company before he built his first home in 1992. More than 1,000 Kansas City homeowners later, he still oversees every home personally.</p>
-    </div>
-    <div class="hero-build">
-      <div class="viewer" id="buildViewer" tabindex="0" role="img" aria-label="3D model of the Oak Run model home at 14960 S Red Bird Street being built on its surveyed lot, from foundation to finished house. Drag or use the arrow keys to turn it.">
-        <p class="viewer-tag"><strong>Oak Run model home</strong>14960 S Red Bird St, Olathe</p>
-        <p class="viewer-hint" id="buildHint">Drag to turn</p>
-        <p class="viewer-fallback">The 3D model needs WebGL, which this browser has turned off.</p>
-      </div>
-      <div class="build-steps">
-        <ol class="stages" id="stages" aria-label="Build stages">
-          <li><button type="button" aria-pressed="true"><span class="bar"><i></i></span><span class="label"><span class="n">1</span><span class="t">Foundation</span></span></button></li>
-          <li><button type="button" aria-pressed="false"><span class="bar"><i></i></span><span class="label"><span class="n">2</span><span class="t">Framing</span></span></button></li>
-          <li><button type="button" aria-pressed="false"><span class="bar"><i></i></span><span class="label"><span class="n">3</span><span class="t">Closed in</span></span></button></li>
-          <li><button type="button" aria-pressed="false"><span class="bar"><i></i></span><span class="label"><span class="n">4</span><span class="t">Finishes</span></span></button></li>
-          <li><button type="button" aria-pressed="false"><span class="bar"><i></i></span><span class="label"><span class="n">5</span><span class="t">Keys</span></span></button></li>
-        </ol>
-        <div class="stage-text">
-          <p id="stageText"><strong>Foundation.</strong> It starts where Johnnie did. He owned a concrete foundation and flatwork company before he built homes.</p>
-          <button class="replay" type="button" id="replay">Replay</button>
+<section class="build" id="build" aria-labelledby="h1">
+  <div class="build-pin">
+    <div class="wrap build-grid">
+      <div class="build-copy">
+        <div class="panels" id="panels">
+          <div class="panel on"><h1 id="h1">Foundations first.</h1><p>Johnnie Adams ran a foundation company before he started building homes in 1992.</p></div>
+          <div class="panel"><h2>Framing</h2><p>Walls go up, then the roof trusses drop in one at a time.</p></div>
+          <div class="panel"><h2>Closed in</h2><p>Roof, sheathing and windows seal the house so work can move inside.</p></div>
+          <div class="panel"><h2>Finishes</h2><p>Siding, stone and trim go on, then the driveway and the yard.</p></div>
+          <div class="panel"><h2>Keys</h2><p>Johnnie oversees every home himself. Then the porch light is yours.</p></div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="plans">View plans</a>
+          <a class="btn btn-ghost" href="contact">Schedule a tour</a>
         </div>
       </div>
-    </div>
-    <div class="hero-more">
-      <div class="actions">
-        <a class="btn" href="plans">View plans</a>
-        <a class="btn btn-ghost" href="contact">Schedule a tour</a>
+      <div class="build-stage">
+        <div class="viewer" id="buildViewer" tabindex="0" role="img" aria-label="3D model of the Oak Run model home at 14960 S Red Bird Street. Scrolling the page builds it on its surveyed lot, from foundation to finished house.">
+          <p class="viewer-tag"><strong>Oak Run model home</strong>14960 S Red Bird St</p>
+          <p class="cue" id="cue">Scroll to build the house</p>
+          <p class="viewer-fallback">The 3D model needs WebGL, which this browser has turned off.</p>
+        </div>
+        <ol class="ticks" id="ticks" aria-label="Build stages">
+          <li><button type="button"><i></i><span>Foundation</span></button></li>
+          <li><button type="button"><i></i><span>Framing</span></button></li>
+          <li><button type="button"><i></i><span>Closed in</span></button></li>
+          <li><button type="button"><i></i><span>Finishes</span></button></li>
+          <li><button type="button"><i></i><span>Keys</span></button></li>
+        </ol>
       </div>
-      <p class="hero-meta">Plans at Oak Run in Olathe start at <span class="num">$342,950</span>.</p>
     </div>
   </div>
 </section>
 
-<section class="section" aria-labelledby="builderH">
-  <div class="wrap split">
-    <h2 id="builderH">The builder oversees every home</h2>
-    <div class="prose">
-      <p>Before he built houses, Johnnie owned and ran a concrete foundation and flatwork company. He started building homes in 1992, mostly in Lee's Summit and Blue Springs, and he still oversees each one personally.</p>
-      <p>He lives in one of the neighborhoods the company builds, and referrals from homeowners bring in most of the business.</p>
-      <p class="more"><a class="tl" href="story">Read our story</a></p>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="oakH">
-  <div class="wrap split">
-    <div>
-      <h2 id="oakH">Oak Run, in Olathe</h2>
-      <p class="lede">Three- and four-bedroom homes in Olathe, Kansas, in the Olathe school district.</p>
-      <p class="more"><a class="tl" href="oak-run">Explore Oak Run</a></p>
-    </div>
-    <dl class="facts">
-      <div><dt>Plans from</dt><dd class="num">$342,950</dd></div>
-      <div><dt>Bedrooms</dt><dd>3 to 4</dd></div>
-      <div><dt>Square feet</dt><dd class="num">1,261 to 2,901</dd></div>
-      <div><dt>Model home</dt><dd>14960 S Red Bird St</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="plansH">
+<nav class="next" aria-label="Explore">
   <div class="wrap">
-    <div class="section-head">
-      <h2 id="plansH">Start with a plan</h2>
-      <a class="tl" href="plans">All 11 plans</a>
-    </div>
-    <ul class="plan-rows">
-      <li><a href="plans#ashland"><span class="pr-name">Ashland<span class="pr-note">Lowest starting price</span></span><span class="pr-spec">3 beds, 2.5 baths</span><span class="pr-size num">1,445 sq ft</span><span class="pr-price num">$342,950</span></a></li>
-      <li><a href="plans#northbend"><span class="pr-name">The Northbend<span class="pr-note">Same size as the model home</span></span><span class="pr-spec">4 beds, 3.5 baths</span><span class="pr-size num">2,298 sq ft</span><span class="pr-price num">$434,950</span></a></li>
-      <li><a href="plans#terry"><span class="pr-name">Terry<span class="pr-note">Largest plan</span></span><span class="pr-spec">4 beds, 3 baths</span><span class="pr-size num">2,901 sq ft</span><span class="pr-price num">$510,950</span></a></li>
-    </ul>
-    <p class="fine">Starting prices from public Oak Run listings, December 2026.</p>
+    <a href="plans"><strong>Plans</strong><span>11 plans from $342,950</span></a>
+    <a href="design"><strong>Design studio</strong><span>Try colors on the model home</span></a>
+    <a href="oak-run"><strong>Oak Run</strong><span>Our neighborhood in Olathe</span></a>
   </div>
-</section>
-
-<section class="band" aria-labelledby="visitH">
-  <div class="wrap band-grid">
-    <div>
-      <h2 id="visitH">See the model home</h2>
-      <p class="lede">14960 S Red Bird St, Olathe, KS 66061</p>
-    </div>
-    <div class="actions">
-      <a class="btn" href="contact">Schedule a tour</a>
-      <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=14960+S+Red+Bird+St+Olathe+KS+66061" target="_blank" rel="noopener">Get directions</a>
-    </div>
-  </div>
-</section>
+</nav>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="wordmark" href="./">Johnnie Adams Homes</a>
-        <p>Building homes in the Kansas City area since 1992.</p>
-      </div>
-      <nav aria-label="Footer">
-        <h2>Explore</h2>
-        <ul>
-          <li><a href="plans">Plans</a></li>
-          <li><a href="design">Design studio</a></li>
-          <li><a href="oak-run">Oak Run</a></li>
-          <li><a href="story">Our story</a></li>
-        </ul>
-      </nav>
-      <div>
-        <h2>Model home</h2>
-        <address>14960 S Red Bird St<br>Olathe, KS 66061</address>
-      </div>
-      <div>
-        <h2>Contact</h2>
-        <ul>
-          <li><a href="tel:+18166073151">(816) 607-3151</a></li>
-          <li><a href="mailto:info@johnnieadamshomes.com">info@johnnieadamshomes.com</a></li>
-          <li><a href="contact">Schedule a tour</a></li>
-        </ul>
-      </div>
+    <div class="foot-row">
+      <a class="wordmark" href="./">Johnnie Adams Homes</a>
+      <ul>
+        <li><a href="tel:+18166073151">(816) 607-3151</a></li>
+        <li><a href="mailto:info@johnnieadamshomes.com">info@johnnieadamshomes.com</a></li>
+        <li>14960 S Red Bird St, Olathe, KS</li>
+      </ul>
     </div>
-    <div class="foot-note">
-      <p>This is a design concept by OneSrc. It is not the official Johnnie Adams Homes website and is not affiliated with or endorsed by Johnnie Adams Homes. The builder's own site is <a href="https://johnnieadamshomes.com" rel="noopener">johnnieadamshomes.com</a>.</p>
-      <p>Facts, plans and starting prices come from the builder's website, oakrunolathe.com and public listings as of December 2026, and may have changed. Lot outline: City of Olathe GIS. Elevation: USGS 3D Elevation Program. Map data: OpenStreetMap contributors.</p>
-    </div>
+    <p class="foot-note">A design concept by OneSrc. This is not the official Johnnie Adams Homes website, and it is not affiliated with or endorsed by Johnnie Adams Homes. <a href="concept">About this concept</a></p>
   </div>
 </footer>
 <script type="module" src="assets/js/home.js"></script>

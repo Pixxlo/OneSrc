@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Plans | Johnnie Adams Homes (concept)</title>
-<meta name="description" content="Eleven Oak Run plans with starting prices and a payment estimate. A concept by OneSrc.">
+<meta name="description" content="Eleven Oak Run plans with starting prices. A concept by OneSrc.">
 <meta property="og:title" content="Plans | Johnnie Adams Homes (concept)">
 <meta property="og:description" content="A website concept by OneSrc for Johnnie Adams Homes. Not the official Johnnie Adams Homes website.">
 <meta property="og:type" content="website">
@@ -17,12 +17,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="concept-bar">
-  <div class="wrap">
-    <p>Concept site by OneSrc<span class="long">, not the official Johnnie Adams Homes website</span>.</p>
-    <a href="concept">About this concept</a>
-  </div>
-</div>
+<p class="concept-bar"><span>Concept by OneSrc. Not the official <span class="long">Johnnie Adams Homes </span>site.</span> <a href="concept">About</a></p>
 <header class="site-header">
   <div class="wrap">
     <a class="wordmark" href="./">Johnnie Adams Homes</a>
@@ -39,70 +34,36 @@
   </div>
 </header>
 <main id="main">
-<header class="page-head">
+<section class="page" aria-labelledby="h1">
   <div class="wrap">
-    <h1>Plans</h1>
-    <p class="lede">Eleven plans at Oak Run, with three or four bedrooms and 1,261 to 2,901 square feet. Open a plan for its details and a payment estimate.</p>
-  </div>
-</header>
-
-<section class="section section-tight" aria-label="Plan list">
-  <div class="wrap">
-    <div class="toolbar">
-      <div class="seg" role="group" aria-label="Filter by bedrooms">
+    <div class="page-top">
+      <div>
+        <h1 id="h1">Plans</h1>
+        <p class="sub">Eleven plans at Oak Run. Open one for details.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Bedrooms">
         <button type="button" data-beds="0" aria-pressed="true">All</button>
         <button type="button" data-beds="3" aria-pressed="false">3 bedrooms</button>
         <button type="button" data-beds="4" aria-pressed="false">4 bedrooms</button>
       </div>
-      <label class="sort">Sort by
-        <select id="sort">
-          <option value="price-asc">Price, low to high</option>
-          <option value="price-desc">Price, high to low</option>
-          <option value="sqft-asc">Size, small to large</option>
-          <option value="sqft-desc">Size, large to small</option>
-        </select>
-      </label>
-      <p class="count" id="count" role="status"></p>
     </div>
-    <div class="plan-head" aria-hidden="true"><span>Plan</span><span>Beds</span><span>Baths</span><span>Square feet</span><span class="r">Starting at</span><span></span></div>
+    <div class="plan-head" aria-hidden="true"><span>Plan</span><span>Beds</span><span>Baths</span><span>Sq ft</span><span class="r">From</span><span></span></div>
     <ul class="plans" id="plans"></ul>
-    <p class="fine plans-foot">Starting prices are base prices from public Oak Run listings, December 2026. The final price depends on the lot and the options you choose.</p>
+    <p class="fine">Base prices from public Oak Run listings, December 2026.</p>
   </div>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <div class="foot-grid">
-      <div class="foot-brand">
-        <a class="wordmark" href="./">Johnnie Adams Homes</a>
-        <p>Building homes in the Kansas City area since 1992.</p>
-      </div>
-      <nav aria-label="Footer">
-        <h2>Explore</h2>
-        <ul>
-          <li><a href="plans">Plans</a></li>
-          <li><a href="design">Design studio</a></li>
-          <li><a href="oak-run">Oak Run</a></li>
-          <li><a href="story">Our story</a></li>
-        </ul>
-      </nav>
-      <div>
-        <h2>Model home</h2>
-        <address>14960 S Red Bird St<br>Olathe, KS 66061</address>
-      </div>
-      <div>
-        <h2>Contact</h2>
-        <ul>
-          <li><a href="tel:+18166073151">(816) 607-3151</a></li>
-          <li><a href="mailto:info@johnnieadamshomes.com">info@johnnieadamshomes.com</a></li>
-          <li><a href="contact">Schedule a tour</a></li>
-        </ul>
-      </div>
+    <div class="foot-row">
+      <a class="wordmark" href="./">Johnnie Adams Homes</a>
+      <ul>
+        <li><a href="tel:+18166073151">(816) 607-3151</a></li>
+        <li><a href="mailto:info@johnnieadamshomes.com">info@johnnieadamshomes.com</a></li>
+        <li>14960 S Red Bird St, Olathe, KS</li>
+      </ul>
     </div>
-    <div class="foot-note">
-      <p>This is a design concept by OneSrc. It is not the official Johnnie Adams Homes website and is not affiliated with or endorsed by Johnnie Adams Homes. The builder's own site is <a href="https://johnnieadamshomes.com" rel="noopener">johnnieadamshomes.com</a>.</p>
-      <p>Facts, plans and starting prices come from the builder's website, oakrunolathe.com and public listings as of December 2026, and may have changed. Lot outline: City of Olathe GIS. Elevation: USGS 3D Elevation Program. Map data: OpenStreetMap contributors.</p>
-    </div>
+    <p class="foot-note">A design concept by OneSrc. This is not the official Johnnie Adams Homes website, and it is not affiliated with or endorsed by Johnnie Adams Homes. <a href="concept">About this concept</a></p>
   </div>
 </footer>
 <script type="module" src="assets/js/plans.js"></script>
