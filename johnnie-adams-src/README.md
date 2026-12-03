@@ -1,30 +1,38 @@
 # Johnnie Adams Homes concept: source
 
-Source for the page served at `/johnnie-adams/` on onesrc.net. The live page is one
-self-contained HTML file (fonts and the 3D engine are inlined), built from these files.
+Source for the pages served at `/johnnie-adams/` on onesrc.net.
 
 ## Build
 
 ```
 npm install
-node build.mjs        # writes dist/index.html
+npm run build        # writes dist-site/
 ```
 
-Copy `dist/index.html` to `johnnie-adams/index.html` on `main` to publish.
+Copy everything in `dist-site/` into `johnnie-adams/` on `main` to publish.
 
-## Files
+## Layout
 
-- `src/index.html`: markup, styles and all page copy
-- `src/site.js`: plans table, payment estimate, studio controls, tour form (demo only, sends nothing)
+- `site/layout.html`: shared head, concept bar, header and footer
+- `site/pages/*.html`: one file per page; the JSON comment on line 1 sets the title, nav item, scripts and extra CSS
+- `site/css/site.css`: all page styles (gray palette, Albert Sans); `site/css/map.css`: map styles
+- `site/js/`: one script per page plus shared helpers
+  - `home.js`: the model home build animation on the home page
+  - `plans.js`: plan list, filters and payment estimate
+  - `design.js`: the 3D design studio
+  - `oak-run.js`: the Oak Run map (Leaflet, OpenStreetMap tiles)
+  - `contact.js`: the tour request form (demo only, sends nothing)
+  - `data.js`: plan specs and starting prices
 - `src/scene.js`: the 3D models (three.js)
   - `buildModelHome`: the Oak Run model home at 14960 S Red Bird St
-  - `DEM`: USGS 3DEP 1 m lidar elevation, sampled on a 2 m grid around the lot
+  - `DEM`: USGS 3DEP 1 m lidar elevation around the lot
   - `LOT`: parcel outline from the City of Olathe GIS parcel layer
   - `buildRanch`, `buildTwoStory`: stand-in models by style
-- `build.mjs`: bundles everything into one file
 
-## Things to update before it goes live for the builder
+Pages link to each other without `.html` (for example `plans`), which works on Cloudflare Pages and GitHub Pages.
 
-- Plan specs and starting prices in `PLANS` (`src/site.js`) came from public listings, December 2026
+## Before it goes live for the builder
+
+- Plan specs and starting prices in `site/js/data.js` came from public listings, December 2026
 - The tour form needs a real destination
-- Remove the `noindex` meta tag and the concept ribbon once it is their site
+- Remove the `noindex` meta tag and the concept bar once it is their site

@@ -1,0 +1,61 @@
+<!--{"title":"Design studio | Johnnie Adams Homes (concept)","description":"Repaint the Oak Run model home in 3D and see it at any time of day. A concept by OneSrc.","nav":"design","scripts":["design"]}-->
+<section class="studio-page" aria-labelledby="h1">
+  <div class="wrap studio">
+    <div class="studio-head">
+      <h1 id="h1">Design studio</h1>
+      <p class="lede">Start with the Oak Run model home on its real lot. Change the colors, see it after dark, or try another style. Drag the model to look around back.</p>
+    </div>
+    <div class="viewer" id="studioViewer" tabindex="0" role="img" aria-label="3D model of a home that updates with the options you choose. Drag or use the arrow keys to turn it.">
+      <p class="viewer-tag" id="studioTag"><strong>Oak Run model home</strong>14960 S Red Bird St, Olathe</p>
+      <p class="viewer-fallback">The design studio needs WebGL, which this browser has turned off.</p>
+    </div>
+    <form class="controls" id="controls" autocomplete="off">
+      <fieldset>
+        <legend>Home</legend>
+        <div class="seg seg-grid">
+          <label><input type="radio" name="type" value="model" checked><span>Model home</span></label>
+          <label><input type="radio" name="type" value="ranch"><span>Ranch</span></label>
+          <label><input type="radio" name="type" value="two"><span>Two-story</span></label>
+          <label><input type="radio" name="type" value="reverse"><span>Reverse 1.5</span></label>
+        </div>
+      </fieldset>
+      <fieldset id="garageSet">
+        <legend>Garage <output id="garageNote" hidden>Three-car, as built</output></legend>
+        <div class="seg seg-grid">
+          <label><input type="radio" name="garage" value="2"><span>Two-car</span></label>
+          <label><input type="radio" name="garage" value="3" checked><span>Three-car</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Siding <output id="oSiding"></output></legend>
+        <div class="swatches" id="swSiding"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Roof <output id="oRoof"></output></legend>
+        <div class="swatches" id="swRoof"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Front door <output id="oDoor"></output></legend>
+        <div class="swatches" id="swDoor"></div>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="stone" checked> Stone accents</label>
+      <div class="range">
+        <label class="lab" for="time">Time of day <output id="oTime"></output></label>
+        <input type="range" id="time" name="time" min="6" max="22" step="0.25" value="16.5">
+        <div class="ticks" aria-hidden="true"><span>6 am</span><span>Noon</span><span>10 pm</span></div>
+      </div>
+      <fieldset>
+        <legend>View</legend>
+        <div class="seg seg-4" id="views">
+          <button type="button" data-view="front">Front</button>
+          <button type="button" data-view="right">Corner</button>
+          <button type="button" data-view="back">Back</button>
+          <button type="button" data-view="above">Above</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+  <div class="wrap">
+    <p class="fine studio-foot">The model home is built from City of Olathe parcel lines, USGS lidar elevation, the listing photo and street-level views. The ranch, two-story and reverse 1.5 are stand-ins by style. With plan drawings, every plan can get a model like the model home.</p>
+  </div>
+</section>

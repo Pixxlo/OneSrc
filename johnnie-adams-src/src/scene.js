@@ -78,15 +78,14 @@ function textures() {
     }, 1 / 3.4, 1 / 3.4),
     strata: mk(64, 256, (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0, '#3f3127'); gr.addColorStop(0.07, '#4a392c'); gr.addColorStop(0.1, '#7a5d43');
-      gr.addColorStop(0.45, '#94714f'); gr.addColorStop(0.5, '#a58461'); gr.addColorStop(0.82, '#9b7c5c');
-      gr.addColorStop(0.86, '#807566'); gr.addColorStop(1, '#6f675c');
+      gr.addColorStop(0, '#4a4239'); gr.addColorStop(0.045, '#574e44'); gr.addColorStop(0.075, '#8c8377');
+      gr.addColorStop(0.4, '#a59d92'); gr.addColorStop(1, '#978f84');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 260; i++) {
-        const y = r() * h; g.fillStyle = `rgba(${y > h * 0.84 ? '225,220,210' : '40,28,20'},${0.08 + r() * 0.16})`;
-        g.fillRect(r() * w, y, 1 + r() * 4, 1 + r() * 2);
+      for (let i = 0; i < 140; i++) {
+        const y = h * 0.09 + r() * h * 0.9; g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '40,34,28'},${0.03 + r() * 0.05})`;
+        g.fillRect(r() * w, y, 2 + r() * 10, 1);
       }
-    }, 1 / 5, 1 / 3.2),
+    }, 1 / 5, 1 / 4.3),
     shake: mk(64, 64, (g, w, h) => {
       for (let row = 0; row < 4; row++) { let x = -Math.floor(r() * 8); while (x < w) { const sw = 8 + Math.floor(r() * 8); g.fillStyle = gray(0.84 + r() * 0.16); g.fillRect(x, row * 16, sw - 1, 16); g.fillStyle = gray(0.55); g.fillRect(x + sw - 1, row * 16, 1, 16); x += sw; } g.fillStyle = gray(0.5); g.fillRect(0, row * 16, w, 2); }
     }, 1 / 0.9, 1 / 0.72),
@@ -124,8 +123,8 @@ function makeMats(p) {
     grass: S({ color: 0x86a45c, map: T.grass, roughness: 1 }),
     soil: S({ color: 0xffffff, map: T.strata, roughness: 1 }),
     mulch: S({ color: 0x5b4333, roughness: 1 }),
-    lumber: S({ color: 0xe0b97f, roughness: 0.8 }),
-    lumber2: S({ color: 0xe0b97f, roughness: 0.8 }),
+    lumber: S({ color: 0xd9c09a, roughness: 0.8 }),
+    lumber2: S({ color: 0xd9c09a, roughness: 0.8 }),
     leafA: S({ color: 0x42692f, roughness: 0.95 }),
     leafB: S({ color: 0x57803a, roughness: 0.95 }),
     leafC: S({ color: 0x6c9344, roughness: 0.95 }),
@@ -134,7 +133,7 @@ function makeMats(p) {
     bloomR: S({ color: 0xc8362b, roughness: 0.8 }),
     bloomY: S({ color: 0xe0a531, roughness: 0.8 }),
     pot: S({ color: 0x4a3a2f, roughness: 0.7 }),
-    fence: S({ color: 0x8c7455, map: T.batten, roughness: 0.95 }),
+    fence: S({ color: 0x8a8072, map: T.batten, roughness: 0.95 }),
     rock: S({ color: 0xb9b3a6, roughness: 1, flatShading: true }),
     trunk: S({ color: 0x6b513d, roughness: 1 }),
     deck: S({ color: 0xa27c52, map: T.wood, roughness: 0.8 }),
@@ -664,10 +663,10 @@ function dirtPlan(finished) {
   if (DIRT_TEX) return DIRT_TEX;
   const { bx0, bz0, W, D, S } = SITE, src = finished.image, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   const g = c.getContext('2d'), r = rng(77), Z = (z) => (z - bz0) * S;
-  g.fillStyle = '#8f7558'; g.fillRect(0, 0, c.width, c.height);
-  for (let i = 0; i < 12; i++) { const gx = r() * c.width, gz = r() * c.height, rad = (3 + r() * 6) * S, gr = g.createRadialGradient(gx, gz, 0, gx, gz, rad); gr.addColorStop(0, i % 2 ? 'rgba(160,135,100,.22)' : 'rgba(70,52,36,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(gx - rad, gz - rad, rad * 2, rad * 2); }
-  for (let i = 0; i < 70000; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '190,165,130' : '50,36,24'},${0.05 + r() * 0.09})`; g.fillRect(r() * c.width, r() * c.height, 1 + r() * 3, 1 + r() * 2); }
-  g.strokeStyle = 'rgba(60,44,30,.22)'; g.lineWidth = 0.32 * S; g.lineCap = 'round';
+  g.fillStyle = '#928672'; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 12; i++) { const gx = r() * c.width, gz = r() * c.height, rad = (3 + r() * 6) * S, gr = g.createRadialGradient(gx, gz, 0, gx, gz, rad); gr.addColorStop(0, i % 2 ? 'rgba(178,168,150,.22)' : 'rgba(84,74,60,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(gx - rad, gz - rad, rad * 2, rad * 2); }
+  for (let i = 0; i < 70000; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '200,190,172' : '58,50,40'},${0.05 + r() * 0.08})`; g.fillRect(r() * c.width, r() * c.height, 1 + r() * 3, 1 + r() * 2); }
+  g.strokeStyle = 'rgba(66,58,46,.2)'; g.lineWidth = 0.32 * S; g.lineCap = 'round';
   for (const dx of [0, 1.7]) { g.beginPath(); g.moveTo((2.2 + dx - bx0) * S, Z(19.7)); g.bezierCurveTo((2.4 + dx - bx0) * S, Z(13), (3.4 + dx - bx0) * S, Z(9), (3 + dx - bx0) * S, Z(6.4)); g.stroke(); }
   g.drawImage(src, 0, Z(19.75), c.width, c.height - Z(19.75), 0, Z(19.75), c.width, c.height - Z(19.75));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
@@ -906,7 +905,7 @@ export function createHomeView(el, opts = {}) {
     clip([mats.roof, mats.soffit], planes.roof); clip([mats.flat, mats.joint], planes.flat);
   }
   const cWrap = new THREE.Color('#eef0f1'), cSiding = new THREE.Color(palette.siding);
-  const cDirt = new THREE.Color('#8d7155'), cGrass = new THREE.Color(0x86a45c);
+  const cDirt = new THREE.Color('#958a78'), cGrass = new THREE.Color(0x86a45c);
 
   let kit = null, info = null, dirty = true, shadowDirty = true;
   function rebuild() {
@@ -987,7 +986,8 @@ export function createHomeView(el, opts = {}) {
     catcher.material.opacity = lerp(0.15, 0.3, night);
     dirty = shadowDirty = true;
   }
-  const skyDay = new THREE.Color('#DCDDD8'), skyGold = new THREE.Color('#E6D2B8'), skyDusk = new THREE.Color('#55647A'), skyNight = new THREE.Color('#131C25');
+  const SK = Object.assign({ day: '#DCDDD8', gold: '#E6D2B8', dusk: '#55647A', night: '#131C25' }, opts.sky || {});
+  const skyDay = new THREE.Color(SK.day), skyGold = new THREE.Color(SK.gold), skyDusk = new THREE.Color(SK.dusk), skyNight = new THREE.Color(SK.night);
   const skyAt = (warm, night) => '#' + tmpC.copy(skyDay).lerp(skyGold, warm * 0.85 * (1 - smooth(0, 0.4, night))).lerp(skyDusk, smooth(0, 0.5, night)).lerp(skyNight, smooth(0.4, 1, night)).getHexString();
   function timeParams(h) {
     const f = clamp((h - 6) / 13.5, 0, 1), el2 = Math.max(3, Math.sin(Math.PI * f) * 58);
