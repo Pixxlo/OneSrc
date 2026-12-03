@@ -1,3 +1,4 @@
+import L from 'leaflet';
 import { createHomeView, MODEL_PALETTE } from './scene.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -14,12 +15,12 @@ const PLANS = [
   { id: 'brightwood', name: 'The Brightwood', beds: 4, baths: 2.5, sqft: 2063, price: 419950, blurb: 'Four bedrooms and two and a half baths in just over 2,000 square feet.', tags: [] },
   { id: 'hazelwood', name: 'Hazelwood', beds: 4, baths: 3.5, sqft: 2084, price: 419950, blurb: 'Four bedrooms and three and a half baths.', tags: [] },
   { id: 'austin', name: 'Austin', beds: 3, baths: 2, sqft: 1708, price: 429950, style: 'ranch', garage: 3, blurb: 'A true ranch with everything on one level and a three-car garage standard.', tags: ['Covered patio', 'Kitchen island', 'Walk-in pantry', 'Laundry off the primary closet'] },
-  { id: 'northbend', name: 'The Northbend', beds: 4, baths: 3.5, sqft: 2298, price: 434950, style: 'two', garage: 3, blurb: 'An open two-story with an office on the first floor and the laundry upstairs.', tags: ['First-floor office', 'Kitchen island', 'Pantry', 'Hardwood floors'] },
+  { id: 'northbend', name: 'The Northbend', beds: 4, baths: 3.5, sqft: 2298, price: 434950, style: 'model', garage: 3, blurb: 'An open two-story with an office on the first floor and the laundry upstairs. The Oak Run model home is listed at this size: four bedrooms and 2,298 square feet.', tags: ['First-floor office', 'Kitchen island', 'Pantry', 'Hardwood floors', 'Same size as the model home'] },
   { id: 'woodland', name: 'The Woodland II', beds: 4, baths: 3, sqft: 2262, price: 434950, style: 'reverse', garage: 3, blurb: 'A reverse story-and-a-half. The primary suite and a second bedroom or office are on the main level, with a large family room downstairs.', tags: ['Main-level primary', 'Tall main-level ceilings', 'Walk-in pantry', 'Hardwood floors'] },
   { id: 'laurelwood', name: 'Laurelwood II', beds: 4, baths: 2.5, sqft: 2455, price: 461950, blurb: 'An open plan with a formal dining room.', tags: ['Formal dining', 'Hardwood floors'] },
   { id: 'terry', name: 'Terry', beds: 4, baths: 3, sqft: 2901, price: 510950, blurb: 'The largest plan in Oak Run, at 2,901 square feet.', tags: [] },
 ];
-const STYLE = { ranch: 'a ranch', two: 'a two-story', reverse: 'a reverse 1.5' };
+const STYLE = { ranch: 'a ranch', two: 'a two-story', reverse: 'a reverse 1.5', model: 'the model home' };
 const MAXSQ = Math.max(...PLANS.map((p) => p.sqft));
 
 // ---------- plans ----------
@@ -117,39 +118,57 @@ function watch(el, make) {
     if (v) on ? v.start() : v.stop();
   }, { rootMargin: '250px 0px' }).observe(el);
 }
-const heroEl = $('#heroStage'), wide = window.innerWidth > 860;
-watch(heroEl, () => (views.hero = createHomeView(heroEl, {
-  type: 'model', palette: MODEL_PALETTE, sway: wide ? 0.13 : 0.09, az: wide ? 0.27 : 0.15, el: 0.3, fill: wide ? 0.69 : 0.67,
-  light: { az: 40, el: 34, warm: 0.3, night: 0 },
-  shiftX: (w) => (w > 860 ? 0.205 : 0), shiftY: (w) => (w > 860 ? 0.012 : 0),
-})));
-heroEl.addEventListener('homeview:touched', () => $('#heroHint').classList.add('gone'), { once: true });
+const wide = window.innerWidth > 860, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// build sequence, driven by scroll
-const buildEl = $('#buildStage'), buildSec = $('#build'), steps = $$('.step');
+// The opener: the model home builds itself on load, then scrolling walks through each stage.
+const buildEl = $('#buildStage'), buildSec = $('#build'), steps = $$('.step'), chips = $$('#chips button');
 function skyTo(sec) { return (css, dark) => { sec.style.setProperty(sec === buildSec ? '--bg' : '--stage', css); sec.classList.toggle('is-dark', dark); }; }
-watch(buildEl, () => { views.build = createHomeView(buildEl, { type: 'ranch', garage: 3, build: true, fill: wide ? 1.04 : 0.9, onSky: skyTo(buildSec) }); onScroll(); return views.build; });
-let ticking = false;
+let scrollT = null, manualT = null, manualY = 0, playRaf = 0, curT = 4, ticking = false;
+function push() {
+  curT = manualT != null ? manualT : scrollT != null ? scrollT : 4;
+  if (views.build) views.build.build(curT);
+  const stage = Math.min(4, Math.max(0, Math.ceil(curT - 0.001) - 1));
+  chips.forEach((c, i) => { c.classList.toggle('on', i === stage); c.setAttribute('aria-pressed', String(i === stage)); });
+}
+function play(from, to, ms) {
+  cancelAnimationFrame(playRaf); manualY = window.scrollY; const t0 = performance.now();
+  const tick = (now) => { const k = Math.min(1, (now - t0) / ms); manualT = from + (to - from) * k; push(); if (k < 1) playRaf = requestAnimationFrame(tick); };
+  playRaf = requestAnimationFrame(tick);
+}
 function onScroll() {
   ticking = false;
-  const line = window.innerHeight * (window.innerWidth > 860 ? 0.62 : 0.86);
-  let t = 0, active = 0;
-  steps.forEach((s, i) => {
-    const r = s.getBoundingClientRect();
-    if (line >= r.top) { t = i + Math.min(1, Math.max(0, (line - r.top) / r.height)); active = i; }
-  });
+  const line = window.innerHeight * (window.innerWidth > 860 ? 0.62 : 0.9);
+  let t = null, active = -1;
+  steps.forEach((s, i) => { const r = s.getBoundingClientRect(); if (line >= r.top) { t = i + Math.min(1, Math.max(0, (line - r.top) / r.height)); active = i; } });
   steps.forEach((s, i) => s.classList.toggle('on', i === active));
-  if (views.build) views.build.build(t);
+  scrollT = t;
+  if (manualT != null && Math.abs(window.scrollY - manualY) > 28) { cancelAnimationFrame(playRaf); manualT = null; }
+  push();
 }
+watch(buildEl, () => {
+  views.build = createHomeView(buildEl, {
+    type: 'model', palette: MODEL_PALETTE, build: true, spin: 0.025, az: wide ? 0.27 : 0.15, el: 0.3, fill: wide ? 0.69 : 0.8,
+    shiftX: (w) => (w > 860 ? 0.205 : 0), shiftY: (w) => (w > 860 ? 0.012 : -0.045),
+    day: { az: 38, el: 36, warm: 0.25, night: 0 }, dusk: { az: 78, el: 8, warm: 1, night: 0.86 }, onSky: skyTo(buildSec),
+  });
+  if (!views.build) return null;
+  onScroll();
+  if (reduce || window.scrollY > 60) views.build.buildNow(curT);
+  else { views.build.buildNow(0); manualT = 0; manualY = window.scrollY; push(); setTimeout(() => { if (manualT === 0) play(0, 4, 10500); }, 500); }
+  return views.build;
+});
+buildEl.addEventListener('homeview:touched', () => $('#heroHint').classList.add('gone'), { once: true });
+chips.forEach((c) => c.addEventListener('click', () => { const to = +c.dataset.t; play(curT, to, Math.max(700, Math.abs(to - curT) * 1500)); }));
+$('#replay').addEventListener('click', () => { if (views.build) views.build.buildNow(0); play(0, 4, 10500); });
 window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 window.addEventListener('resize', onScroll);
 onScroll();
 
 // design studio
 const SW = {
-  siding: [['Sandstone', MODEL_PALETTE.siding], ['Fog white', '#E7E3D8'], ['Prairie sage', '#8C9A82'], ['Slate blue', '#5C7289'], ['Iron gray', '#555B61']],
-  roof: [['Weathered wood', MODEL_PALETTE.roof], ['Charcoal', '#3B3F45'], ['Slate', '#56616B']],
-  door: [['Charcoal', MODEL_PALETTE.door], ['Chalk blue', '#1D5FB8'], ['Barn red', '#9A2C24'], ['Walnut', '#6B4428']],
+  siding: [['Dove gray, as built', MODEL_PALETTE.siding], ['Fog white', '#E7E3D8'], ['Prairie sage', '#8C9A82'], ['Slate blue', '#5C7289'], ['Sandstone', '#B3AC9B']],
+  roof: [['Driftwood, as built', MODEL_PALETTE.roof], ['Charcoal', '#3B3F45'], ['Weathered wood', '#8B8172']],
+  door: [['Black, as built', MODEL_PALETTE.door], ['Chalk blue', '#1D5FB8'], ['Barn red', '#9A2C24'], ['Walnut', '#6B4428']],
 };
 const ctl = $('#ctl'), studioSec = $('#studio'), studioEl = $('#studioStage');
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -211,6 +230,25 @@ function bindForm() {
   });
 }
 bindForm();
+
+// ---------- map (tiles load only when the map scrolls into view) ----------
+const mapEl = $('#map'), HOME = [38.857134, -94.8771891], AREA = [38.955, -94.735];
+new IntersectionObserver((es, io) => {
+  if (!es[0].isIntersecting) return; io.disconnect();
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const map = L.map(mapEl, { scrollWheelZoom: false, dragging: !touch, zoomSnap: 0.5 }).setView(AREA, 10);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+  let ok = 0, bad = 0;
+  tiles.on('tileload', () => { ok++; mapEl.classList.remove('no-tiles'); });
+  tiles.on('tileerror', () => { if (++bad >= 3 && !ok) mapEl.classList.add('no-tiles'); });
+  L.marker(HOME, { icon: L.divIcon({ className: 'pin-oak', html: '<span></span>', iconSize: [22, 22], iconAnchor: [11, 11] }), alt: 'Oak Run model home', keyboard: false })
+    .addTo(map).bindTooltip('Oak Run model home', { permanent: true, direction: 'right', offset: [16, 0], className: 'pin-label' });
+  $$('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+    const z = +b.dataset.zoom; map.setView(z === 10 ? AREA : HOME, z, { animate: !reduce });
+    $$('[data-zoom]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+}, { rootMargin: '300px 0px' }).observe(mapEl);
 
 // ---------- chrome ----------
 const drawer = $('#drawer');

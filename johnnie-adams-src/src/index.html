@@ -12,6 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B2831'/%3E%3Cpath d='M5 17 16 7l11 10v9H5z' fill='%23DCDDD8'/%3E%3Crect x='5' y='24' width='22' height='3' fill='%231D5FB8'/%3E%3C/svg%3E">
 <style>
 /*FONTS*/
+/*LEAFLET*/
 :root{
   --concrete:#DCDDD8; --concrete-2:#C9CBC5; --skim:#ECECE8; --line:#B4B7B0;
   --ink:#1B2831; --ink-2:#47545D; --chalk:#1D5FB8; --chalk-d:#164A91; --lumber:#C8944E; --night:#131C25;
@@ -59,38 +60,44 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stage canvas{display:block;width:100%;height:100%}
 .stage .fallback{display:none}
 .no-webgl .stage .fallback{display:grid;place-items:center;height:100%;padding:2rem;text-align:center;color:var(--ink-2)}
-.no-webgl .hero .stage .fallback{place-items:center end;text-align:right;padding-left:58%}
-.cap{position:absolute;right:var(--pad);top:1.5rem;max-width:21rem;font-size:.88rem;line-height:1.4;color:var(--ink-2);text-align:right;pointer-events:none}
-.cap strong{color:var(--ink);font-weight:600}
+.no-webgl .pin .stage .fallback{place-items:center end;text-align:right;padding-left:58%}
+
+/* opener: the build sequence */
+.opener{--bg:var(--concrete);position:relative;background:var(--bg);color:var(--fg,var(--ink))}
+.opener.is-dark{--fg:#E7E9E6}
+.pin{position:sticky;top:var(--head);height:calc(100svh - var(--head));margin-bottom:calc(var(--head) - 100svh);overflow:hidden}
+.pin .stage{position:absolute;inset:0}
+.cap{position:absolute;right:var(--pad);top:1.5rem;max-width:21rem;font-size:.88rem;line-height:1.4;text-align:right;pointer-events:none;opacity:.86}
+.cap strong{font-weight:600}
 #heroHint{transition:opacity .4s}#heroHint.gone{opacity:0}
-
-/* hero */
-.hero{position:relative;min-height:clamp(560px,calc(100svh - var(--head)),880px);display:grid;align-items:center;overflow:hidden}
-.hero .stage{position:absolute;inset:0}
-.hero-copy{position:relative;z-index:1;pointer-events:none;padding-top:2.5rem;padding-bottom:3.5rem;width:100%}
+.hud{position:absolute;left:0;right:0;bottom:1.3rem;pointer-events:none}
+.hud .wrap{display:flex;align-items:center;gap:1.1rem}
+.hud button{pointer-events:auto;color:inherit}
+.chips{display:flex;list-style:none;margin:0;padding:0;gap:.3rem}
+.chips button{background:none;border:0;border-top:3px solid color-mix(in srgb,currentColor 22%,transparent);padding:.5rem .75rem .25rem .1rem;cursor:pointer;font-size:.9rem;display:flex;gap:.45em;opacity:.72;min-width:2.4rem}
+.chips button:hover{opacity:1}
+.chips button.on{border-color:var(--chalk);opacity:1;font-weight:600}
+.is-dark .chips button.on{border-color:#7FB0F5}
+.replay{background:none;border:1.5px solid currentColor;border-radius:3px;padding:.42em .8em;font-size:.9rem;font-weight:600;cursor:pointer}
+.opener-col{position:relative;z-index:1;pointer-events:none}
+.opener-col a,.opener-col button{pointer-events:auto}
+.hero-copy{min-height:calc(100svh - var(--head));display:grid;align-content:center;padding:2.5rem 0 6.5rem}
 .hero-copy > *{max-width:31rem}
-.hero .btn.quiet{background:var(--concrete)}
-.hero .btn.quiet:hover{background:var(--ink)}
-.hero-copy a{pointer-events:auto}
+.hero-copy .btn.quiet{background:var(--concrete)}
+.hero-copy .btn.quiet:hover{background:var(--ink)}
 h1{font-size:clamp(3.4rem,8.6vw,7.9rem);font-weight:800;line-height:.9;letter-spacing:-.035em;margin-left:-.04em}
-.hero .lede{margin-top:1.6rem;color:var(--ink)}
-.hero .from{margin-top:.9rem;color:var(--ink-2);font-size:1rem}
+.hero-copy .lede{margin-top:1.6rem;color:var(--ink)}
+.hero-copy .from{margin-top:.9rem;color:var(--ink-2);font-size:1rem}
 .cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.9rem}
-
-/* build sequence */
-.build{--bg:var(--concrete);background:var(--bg);color:var(--fg,var(--ink));border-top:1px solid var(--line)}
-.build.is-dark{--fg:#E7E9E6;border-color:transparent}
-.build .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem;align-items:start;max-width:none;padding-right:0;padding-left:max(var(--pad),calc((100vw - var(--max)) / 2 + var(--pad)))}
-.build .stage{position:sticky;top:var(--head);height:calc(100svh - var(--head));grid-column:2;grid-row:1 / span 2}
-.build-head{padding-top:clamp(3.5rem,9vh,6.5rem)}
-.build-head p{margin-top:1rem;color:inherit;opacity:.8}
-.steps{list-style:none;margin:0;padding:0 0 12vh;counter-reset:s}
+.build-head{padding-top:clamp(2rem,6vh,4rem);max-width:27rem}
+.build-head p{margin-top:1rem;opacity:.8}
+.steps{list-style:none;margin:0;padding:0 0 14vh;counter-reset:s;max-width:27rem}
 .step{min-height:72vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .35s;counter-increment:s}
 .step.on{opacity:1}
 .step::before{content:counter(s);font:800 1.05rem/1 var(--display);width:2.1rem;height:2.1rem;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:50%;margin-bottom:1rem}
 .step.on::before{background:var(--chalk);border-color:var(--chalk);color:#fff}
 .step h3{font-size:clamp(1.9rem,3.2vw,2.6rem)}
-.step p{margin-top:.8rem;max-width:30rem}
+.step p{margin-top:.8rem}
 
 /* generic sections */
 .sec{padding:clamp(4rem,10vh,7.5rem) 0}
@@ -180,8 +187,15 @@ select,input[type=text],input[type=email],input[type=tel],input[type=number],tex
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,6vw,5rem);align-items:start}
 .facts{margin:2rem 0 0;display:grid;grid-template-columns:max-content 1fr;gap:.85rem 1.5rem;border-top:2px solid var(--ink);padding-top:1.2rem}
 .facts dt{color:var(--ink-2)}.facts dd{margin:0;font-weight:500}
-.map{width:100%;height:auto;display:block;background:var(--skim);border:1px solid var(--line)}
-.map text{font-family:var(--text);fill:var(--ink)}
+.map{width:100%;height:clamp(320px,52vh,460px);background:var(--skim);border:1px solid var(--line);z-index:0}
+.map .leaflet-tile-pane{filter:grayscale(.8) contrast(.96) brightness(1.03)}
+.map .leaflet-container,.leaflet-container{font-family:var(--text)}
+.pin-oak span{display:block;width:22px;height:22px;border-radius:50%;background:var(--chalk);border:3px solid #fff;box-shadow:0 0 0 7px rgba(29,95,184,.22),0 1px 4px rgba(0,0,0,.4)}
+.leaflet-tooltip.pin-label{background:var(--ink);color:#fff;border:0;border-radius:3px;font:600 .88rem var(--text);padding:.3em .6em;box-shadow:none}
+.leaflet-tooltip.pin-label::before{display:none}
+.map.no-tiles::after{content:"The street map didn't load. Check your connection, or open the address in Google Maps.";position:absolute;z-index:500;left:1rem;right:1rem;top:4.6rem;background:var(--skim);border:1px solid var(--line);padding:.7rem .9rem;font-size:.92rem;line-height:1.4;color:var(--ink)}
+.mapbar{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;margin-top:.8rem}
+.mapbar .seg button{font-size:.92rem}
 figure{margin:0}figcaption{font-size:.88rem;color:var(--ink-2);margin-top:.6rem}
 
 /* story */
@@ -237,13 +251,16 @@ dialog.drawer::backdrop{background:rgba(19,28,37,.55)}
   .links.open{display:flex}
   .links a{display:block;padding:.7rem 0;border-top:1px solid var(--line);font-size:1.05rem}
   .brand{font-size:1.25rem}
-  .hero{display:block;min-height:0}
-  .hero .stage{position:relative;inset:auto;height:78vw;min-height:290px;max-height:520px}
-  .hero-copy{padding-top:2.2rem;padding-bottom:0}
-  .cap{position:static;text-align:left;max-width:none;padding:.6rem var(--pad) 1.4rem}
-  .build .wrap{display:block;padding:0 var(--pad)}
-  .build .stage{height:44svh;margin:0 calc(var(--pad) * -1);background:var(--bg);z-index:2;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
-  .build-head{padding-top:3rem;padding-bottom:1.5rem}
+  .pin{height:46svh;margin-bottom:0;background:var(--bg);z-index:3;border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+  .cap{display:none}
+  .hud{bottom:.5rem}
+  .hud .wrap{justify-content:space-between;gap:.6rem}
+  .chips button{padding:.4rem .5rem .1rem .1rem;font-size:.85rem}
+  .chips button .t{display:none}
+  .chips button.on .t{display:inline}
+  .replay{font-size:.82rem;padding:.35em .65em}
+  .hero-copy{min-height:0;padding:1.8rem 0 2.6rem}
+  .build-head{padding-top:1rem}
   .step{min-height:58svh;justify-content:flex-start;padding-top:2.2rem}
   .cols{display:none}
   .plan-row{grid-template-columns:1fr auto 1.4rem;row-gap:.35rem;column-gap:.9rem;padding:1rem .1rem}
@@ -280,7 +297,7 @@ dialog.drawer::backdrop{background:rgba(19,28,37,.55)}
       <a class="brand" href="#top">Johnnie Adams Homes</a>
       <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="links">Menu</button>
       <ul class="links" id="links">
-        <li><a href="#build">How we build</a></li>
+        <li><a href="#how">How we build</a></li>
         <li><a href="#plans">Plans</a></li>
         <li><a href="#studio">Design studio</a></li>
         <li><a href="#oak-run">Oak Run</a></li>
@@ -292,30 +309,38 @@ dialog.drawer::backdrop{background:rgba(19,28,37,.55)}
 </div>
 
 <main id="top">
-  <section class="hero" aria-labelledby="h1">
-    <div class="wrap hero-copy">
-      <h1 id="h1">Foundations first.</h1>
-      <p class="lede">Johnnie Adams poured concrete foundations for a living before he built his first home on one in 1992. More than 1,000 Kansas City homeowners later, he still oversees every build.</p>
-      <p class="from">New homes in Oak Run, Olathe, from <span class="num">$342,950</span>.</p>
-      <div class="cta">
-        <a class="btn" href="#plans">See plans and prices</a>
-        <a class="btn quiet" href="#visit">Tour the Oak Run model</a>
+  <section class="opener" id="build" aria-labelledby="h1">
+    <div class="pin">
+      <div class="stage" id="buildStage" tabindex="0" role="img" aria-label="3D model of the Oak Run model home at 14960 S Red Bird Street being built on its surveyed lot, from foundation to finished house. Drag or use the arrow keys to turn it.">
+        <p class="fallback">The 3D build needs WebGL, which this browser has turned off.</p>
+      </div>
+      <p class="cap"><strong>The Oak Run model home</strong>, 14960 S Red Bird St, on its surveyed lot. <span id="heroHint">Drag to turn it.</span></p>
+      <div class="hud">
+        <div class="wrap">
+          <ol class="chips" id="chips" aria-label="Build stages">
+            <li><button type="button" data-t="1"><span class="n">1</span><span class="t">Foundation</span></button></li>
+            <li><button type="button" data-t="2"><span class="n">2</span><span class="t">Framing</span></button></li>
+            <li><button type="button" data-t="3"><span class="n">3</span><span class="t">Closed in</span></button></li>
+            <li><button type="button" data-t="4"><span class="n">4</span><span class="t">Finishes</span></button></li>
+            <li><button type="button" data-t="5"><span class="n">5</span><span class="t">Keys</span></button></li>
+          </ol>
+          <button class="replay" type="button" id="replay" aria-label="Replay the build">Replay</button>
+        </div>
       </div>
     </div>
-    <div class="stage" id="heroStage" tabindex="0" role="img" aria-label="3D model of the Oak Run model home at 14960 S Red Bird Street on its surveyed lot. Drag or use the arrow keys to turn it.">
-      <p class="fallback">The 3D model needs WebGL, which this browser has turned off.</p>
-    </div>
-    <p class="cap"><strong>The Oak Run model home</strong>, 14960 S Red Bird St, on its surveyed lot. <span id="heroHint">Drag to turn it.</span></p>
-  </section>
-
-  <section class="build" id="build" aria-labelledby="buildH">
-    <div class="wrap">
-      <div class="build-head">
+    <div class="wrap opener-col">
+      <div class="hero-copy">
+        <h1 id="h1">Foundations first.</h1>
+        <p class="lede">Johnnie Adams poured concrete foundations for a living before he built his first home on one in 1992. More than 1,000 Kansas City homeowners later, he still oversees every build.</p>
+        <p class="from">New homes in Oak Run, Olathe, from <span class="num">$342,950</span>.</p>
+        <div class="cta">
+          <a class="btn" href="#plans">See plans and prices</a>
+          <a class="btn quiet" href="#visit">Tour the Oak Run model</a>
+        </div>
+      </div>
+      <div class="build-head" id="how">
         <h2 id="buildH">How your home goes up</h2>
-        <p>Scroll to build one, from survey stakes to porch light.</p>
-      </div>
-      <div class="stage" id="buildStage" tabindex="0" role="img" aria-label="3D model of a ranch home being built in five stages as you scroll.">
-        <p class="fallback">The 3D build sequence needs WebGL, which this browser has turned off.</p>
+        <p>Keep scrolling to build the model home again, one stage at a time.</p>
       </div>
       <ol class="steps" id="steps">
         <li class="step"><h3>Foundation</h3><p>It starts where Johnnie did. He ran a concrete foundation and flatwork company for years before he built a house of his own, so the part you never see gets the most experienced eyes on the job.</p></li>
@@ -416,7 +441,7 @@ dialog.drawer::backdrop{background:rgba(19,28,37,.55)}
           </fieldset>
         </form>
       </div>
-      <p class="note"><b>Concept note.</b> The model home is built from the City of Olathe parcel lines, USGS lidar elevation and street-level photos, so the lot shape and slope are real and the house is a close match. The other three are stand-ins by style. With plan drawings, every plan gets a model like this one, exact to the inch.</p>
+      <p class="note"><b>Concept note.</b> The model home is built from the City of Olathe parcel lines, USGS lidar elevation, the listing photo and street-level views, so the lot shape and slope are real and the house is a close match. The other three are stand-ins by style. With plan drawings, every plan gets a model like this one, exact to the inch.</p>
     </div>
   </section>
 
@@ -434,25 +459,17 @@ dialog.drawer::backdrop{background:rgba(19,28,37,.55)}
           <dt>HOA</dt><dd>Managed by Home Association Solutions</dd>
         </dl>
       </div>
-      <figure>
-        <svg class="map" viewBox="0 0 420 420" role="img" aria-labelledby="mapT">
-          <title id="mapT">Sketch map of the Kansas City area showing Oak Run in Olathe, southwest of downtown, and Lee's Summit and Blue Springs to the southeast.</title>
-          <ellipse cx="193" cy="216" rx="68" ry="99" fill="none" stroke="#B4B7B0" stroke-width="5"/>
-          <text x="193" y="110" font-size="10" text-anchor="middle" fill="#47545D" style="fill:#6b767d">I-435</text>
-          <path d="M206 420V198C185 185 160 178 140 168 110 150 90 125 79 102 68 78 63 50 47 0" fill="none" stroke="#47545D" stroke-width="1.5" stroke-dasharray="5 5"/>
-          <text x="40" y="250" font-size="13" style="fill:#6b767d;font-family:var(--display);font-weight:700">Kansas</text>
-          <text x="318" y="150" font-size="13" style="fill:#6b767d;font-family:var(--display);font-weight:700">Missouri</text>
-          <circle cx="220" cy="210" r="4" fill="none" stroke="#1B2831" stroke-width="1.5"/>
-          <text x="229" y="214" font-size="11">Downtown KC</text>
-          <circle cx="311" cy="323" r="4.5" fill="#1B2831"/><text x="320" y="327" font-size="11.5">Lee's Summit</text>
-          <circle cx="358" cy="260" r="4.5" fill="#1B2831"/><text x="350" y="246" font-size="11.5" text-anchor="middle">Blue Springs</text>
-          <circle cx="93" cy="354" r="15" fill="#1D5FB8" opacity=".18"/>
-          <circle cx="93" cy="354" r="7" fill="#1D5FB8"/>
-          <text x="108" y="351" font-size="14" style="font-weight:700">Oak Run</text>
-          <text x="108" y="367" font-size="11.5">Olathe, Kansas</text>
-        </svg>
-        <figcaption>Johnnie started out building in Lee's Summit and Blue Springs. Oak Run is where he's selling now.</figcaption>
-      </figure>
+      <div>
+        <div class="map" id="map" role="application" aria-label="Map showing the Oak Run model home in Olathe, Kansas"></div>
+        <div class="mapbar">
+          <div class="seg" role="group" aria-label="Map zoom">
+            <button type="button" data-zoom="10" aria-pressed="true">Kansas City area</button>
+            <button type="button" data-zoom="13" aria-pressed="false">Olathe</button>
+            <button type="button" data-zoom="16" aria-pressed="false">The street</button>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=14960+S+Red+Bird+St+Olathe+KS+66061" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -503,7 +520,7 @@ dialog.drawer::backdrop{background:rgba(19,28,37,.55)}
 <footer>
   <div class="wrap">
     <p><strong>This is a design concept by OneSrc, not the official Johnnie Adams Homes website.</strong> It was made to pitch a redesign and is not affiliated with, published by or endorsed by Johnnie Adams Homes. For the builder's own site, go to <a href="https://johnnieadamshomes.com" rel="noopener">johnnieadamshomes.com</a>.</p>
-    <p>Company facts, plans and starting prices come from the builder's website and public listings as of December 2026 and may have changed. Model home lot outline: City of Olathe GIS. Elevation: USGS 3D Elevation Program. The 3D homes are illustrative.</p>
+    <p>Company facts, plans and starting prices come from the builder's website and public listings as of December 2026 and may have changed. Model home lot outline: City of Olathe GIS. Elevation: USGS 3D Elevation Program. Map: OpenStreetMap contributors. The 3D homes are illustrative.</p>
     <p><button class="linkbtn" type="button" id="aboutBtn2">About this concept</button></p>
   </div>
 </footer>
@@ -512,12 +529,12 @@ dialog.drawer::backdrop{background:rgba(19,28,37,.55)}
   <div class="drawer-in">
     <header><h2 id="drawerH" tabindex="-1">About this concept</h2><button class="x" type="button" id="drawerX">Close</button></header>
     <p>I'm Jay Goard with OneSrc. I built this to show what the Johnnie Adams Homes website could do. It's a demo: the form doesn't send anything, and search engines are told to skip it.</p>
-    <div><h3>What's real</h3><p>The plans, starting prices, contact details and Johnnie's story come from the current site and public listings. The house at the top is your Oak Run model home: the lot lines are from City of Olathe GIS, the slope is USGS lidar, and I matched the house to street-level and aerial photos. The other 3D homes are stand-ins by style.</p></div>
+    <div><h3>What's real</h3><p>The plans, starting prices, contact details and Johnnie's story come from the current site and public listings. The house at the top is your Oak Run model home: the lot lines are from City of Olathe GIS, the slope is USGS lidar, and I matched the house to your listing photo, street-level views and aerial photos. The other 3D homes are stand-ins by style.</p></div>
     <div><h3>What it does</h3>
       <ul>
         <li>Lists every Oak Run plan with its starting price, sortable, with a payment estimate on each.</li>
         <li>Lets a buyer turn the model home around, repaint it and see it at night, on a phone.</li>
-        <li>Tells the foundation story as people scroll, by building a house in front of them.</li>
+        <li>Opens by building your Oak Run model home on its real lot, then walks through each stage as people scroll.</li>
         <li>Sends a tour request that carries the plan the buyer was looking at.</li>
         <li>Ships as one file of about <span id="kb">900</span> KB with no plugins.</li>
       </ul>

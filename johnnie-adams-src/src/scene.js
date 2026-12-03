@@ -87,11 +87,14 @@ function textures() {
         g.fillRect(r() * w, y, 1 + r() * 4, 1 + r() * 2);
       }
     }, 1 / 5, 1 / 3.2),
+    shake: mk(64, 64, (g, w, h) => {
+      for (let row = 0; row < 4; row++) { let x = -Math.floor(r() * 8); while (x < w) { const sw = 8 + Math.floor(r() * 8); g.fillStyle = gray(0.84 + r() * 0.16); g.fillRect(x, row * 16, sw - 1, 16); g.fillStyle = gray(0.55); g.fillRect(x + sw - 1, row * 16, 1, 16); x += sw; } g.fillStyle = gray(0.5); g.fillRect(0, row * 16, w, 2); }
+    }, 1 / 0.9, 1 / 0.72),
     wood: mk(8, 32, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, 3); }, 1, 1 / 0.14),
   };
   TEX.grass.rotation = 0.62;
   const lin = (t) => { const b = new THREE.CanvasTexture(t.image); b.wrapS = b.wrapT = THREE.RepeatWrapping; b.repeat.copy(t.repeat); b.anisotropy = 8; return b; };
-  TEX.lapB = lin(TEX.lap); TEX.battenB = lin(TEX.batten); TEX.shingleB = lin(TEX.shingle); TEX.stoneB = lin(TEX.stone);
+  TEX.shakeB = lin(TEX.shake); TEX.lapB = lin(TEX.lap); TEX.battenB = lin(TEX.batten); TEX.shingleB = lin(TEX.shingle); TEX.stoneB = lin(TEX.stone);
   return TEX;
 }
 
@@ -101,6 +104,7 @@ function makeMats(p) {
   return {
     siding: S({ color: p.siding, map: T.lap, bumpMap: T.lapB, bumpScale: 1.6, roughness: 0.84 }),
     batten: S({ color: p.siding, map: T.batten, bumpMap: T.battenB, bumpScale: 1.4, roughness: 0.84 }),
+    shake: S({ color: p.siding, map: T.shake, bumpMap: T.shakeB, bumpScale: 1.8, roughness: 0.88 }),
     trim: S({ color: p.trim, roughness: 0.7 }),
     soffit: S({ color: p.trim, roughness: 0.8 }),
     roof: S({ color: p.roof, map: T.shingle, bumpMap: T.shingleB, bumpScale: 1.8, roughness: 0.96 }),
@@ -262,13 +266,13 @@ class Kit {
     g.position.set(x, y, z); g.rotation.y = ry;
     return this.reg(g, layer);
   }
-  door(x, y, z, sidelight = true) {
+  door(x, y, z, sidelight = true, lite = [0.5, 0.5, 1.6]) {
     const m = this.m, g = new THREE.Group();
     const add = (mat, bw, bh, bd, px, py, pz) => { const me = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); me.position.set(px, py, pz); g.add(me); return me; };
     add(m.trim, 1.2, 2.3, 0.08, 0, 1.15, 0.03);
     add(m.door, 0.96, 2.1, 0.06, 0, 1.05, 0.07);
-    add(m.glassOn, 0.5, 0.5, 0.02, 0, 1.6, 0.105);
-    add(m.trim, 0.04, 0.5, 0.02, 0, 1.6, 0.115); add(m.trim, 0.5, 0.04, 0.02, 0, 1.6, 0.115);
+    add(m.glassOn, lite[0], lite[1], 0.02, 0, lite[2], 0.105);
+    if (lite[1] <= 0.6) { add(m.trim, 0.04, 0.5, 0.02, 0, 1.6, 0.115); add(m.trim, 0.5, 0.04, 0.02, 0, 1.6, 0.115); }
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), m.brass); knob.position.set(0.36, 1.0, 0.12); g.add(knob);
     if (sidelight) { add(m.trim, 0.5, 2.3, 0.08, -0.85, 1.15, 0.03); add(m.glassOn, 0.3, 1.9, 0.03, -0.85, 1.15, 0.065); }
     add(m.trim, sidelight ? 1.95 : 1.4, 0.14, 0.12, sidelight ? -0.35 : 0, 2.37, 0.05);
@@ -547,16 +551,17 @@ function addFraming(k) {
   }
   // survey stakes and string lines
   for (const f of k.frames) {
+    if (f.y0 > 1) continue;
     for (const [x, z] of [[f.x0, f.z0], [f.x1, f.z0], [f.x0, f.z1], [f.x1, f.z1]]) {
-      const g = new THREE.Group();
-      const st = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.8, 0.07), m.lumber2); st.position.y = 0.4;
-      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.14, 0.26), m.flag); fl.position.set(0, 0.74, 0.14);
-      g.add(st, fl); g.position.set(x, 0, z); k.reg(g, 'stakes');
+      const g = new THREE.Group(), gy = k.gy(z, x) + k.house.position.y, hh = 0.8 - gy;
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.07, hh, 0.07), m.lumber2); st.position.y = hh / 2;
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.14, 0.26), m.flag); fl.position.set(0, hh - 0.06, 0.14);
+      g.add(st, fl); g.position.set(x, gy, z); k.reg(g, 'stakes');
     }
-    k.box('stakes', m.string, f.x1 - f.x0, 0.025, 0.025, (f.x0 + f.x1) / 2, 0.55, f.z0);
-    k.box('stakes', m.string, f.x1 - f.x0, 0.025, 0.025, (f.x0 + f.x1) / 2, 0.55, f.z1);
-    k.box('stakes', m.string, 0.025, 0.025, f.z1 - f.z0, f.x0, 0.55, (f.z0 + f.z1) / 2);
-    k.box('stakes', m.string, 0.025, 0.025, f.z1 - f.z0, f.x1, 0.55, (f.z0 + f.z1) / 2);
+    k.box('stakes', m.string, f.x1 - f.x0, 0.025, 0.025, (f.x0 + f.x1) / 2, 0.6, f.z0);
+    k.box('stakes', m.string, f.x1 - f.x0, 0.025, 0.025, (f.x0 + f.x1) / 2, 0.6, f.z1);
+    k.box('stakes', m.string, 0.025, 0.025, f.z1 - f.z0, f.x0, 0.6, (f.z0 + f.z1) / 2);
+    k.box('stakes', m.string, 0.025, 0.025, f.z1 - f.z0, f.x1, 0.6, (f.z0 + f.z1) / 2);
   }
 }
 
@@ -654,6 +659,20 @@ function sitePlan() {
   return (SITE_TEX = t);
 }
 
+let DIRT_TEX = null;
+function dirtPlan(finished) {
+  if (DIRT_TEX) return DIRT_TEX;
+  const { bx0, bz0, W, D, S } = SITE, src = finished.image, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'), r = rng(77), Z = (z) => (z - bz0) * S;
+  g.fillStyle = '#8f7558'; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 12; i++) { const gx = r() * c.width, gz = r() * c.height, rad = (3 + r() * 6) * S, gr = g.createRadialGradient(gx, gz, 0, gx, gz, rad); gr.addColorStop(0, i % 2 ? 'rgba(160,135,100,.22)' : 'rgba(70,52,36,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(gx - rad, gz - rad, rad * 2, rad * 2); }
+  for (let i = 0; i < 70000; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '190,165,130' : '50,36,24'},${0.05 + r() * 0.09})`; g.fillRect(r() * c.width, r() * c.height, 1 + r() * 3, 1 + r() * 2); }
+  g.strokeStyle = 'rgba(60,44,30,.22)'; g.lineWidth = 0.32 * S; g.lineCap = 'round';
+  for (const dx of [0, 1.7]) { g.beginPath(); g.moveTo((2.2 + dx - bx0) * S, Z(19.7)); g.bezierCurveTo((2.4 + dx - bx0) * S, Z(13), (3.4 + dx - bx0) * S, Z(9), (3 + dx - bx0) * S, Z(6.4)); g.stroke(); }
+  g.drawImage(src, 0, Z(19.75), c.width, c.height - Z(19.75), 0, Z(19.75), c.width, c.height - Z(19.75));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
+  return (DIRT_TEX = t);
+}
 function site(k) {
   const m = k.m, { bx0, bz0, W, D, bottom } = SITE, tex = sitePlan();
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }); k.own.push(mat);
@@ -664,6 +683,12 @@ function site(k) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   const ground = new THREE.Mesh(geo, mat); ground.receiveShadow = true; k.root.add(ground); (k.layers.lot = k.layers.lot || []).push(ground);
+  if (k.building) { // graded dirt that the finished yard wipes over
+    k.dirtPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
+    const dm = new THREE.MeshStandardMaterial({ map: dirtPlan(tex), roughness: 1, clippingPlanes: k.dirtPlanes, clipIntersection: true }); k.own.push(dm);
+    const dg = geo.clone(); dg.translate(0, 0.02, 0);
+    const dirt = new THREE.Mesh(dg, dm); dirt.receiveShadow = true; k.root.add(dirt); k.layers.dirt = [dirt];
+  }
   // soil sides follow the surveyed surface along each lot line
   const pos = [], uvs = [], nor = []; let run = 0;
   LOT.forEach(([x, z], i) => {
@@ -687,8 +712,8 @@ function site(k) {
   const A = [-9.75, -28.72], B = [10.98, -21.72], L = Math.hypot(B[0] - A[0], B[1] - A[1]), nseg = Math.round(L / 2.4), ang = -Math.atan2(B[1] - A[1], B[0] - A[0]);
   for (let i = 0; i <= nseg; i++) {
     const fx = A[0] + ((B[0] - A[0]) * i) / nseg, fz = A[1] + ((B[1] - A[1]) * i) / nseg, y = demY(fx, fz);
-    k.box('finish', m.fence, 0.11, 1.95, 0.11, fx, y - 0.1, fz, k.root);
-    if (i < nseg) { const mx = fx + (B[0] - A[0]) / nseg / 2, mz = fz + (B[1] - A[1]) / nseg / 2, pn = k.box('finish', m.fence, L / nseg, 1.75, 0.04, mx, demY(mx, mz) + 0.02, mz, k.root); pn.rotation.y = ang; }
+    k.box('lot', m.fence, 0.11, 1.95, 0.11, fx, y - 0.1, fz, k.root);
+    if (i < nseg) { const mx = fx + (B[0] - A[0]) / nseg / 2, mz = fz + (B[1] - A[1]) / nseg / 2, pn = k.box('lot', m.fence, L / nseg, 1.75, 0.04, mx, demY(mx, mz) + 0.02, mz, k.root); pn.rotation.y = ang; }
   }
 }
 function ribbon(k, pts, w, mat) {
@@ -722,14 +747,14 @@ function roofFace(k, P, trim = [0], T = 0.16) {
 
 function buildModelHome(k, o) {
   const m = k.m, FF = 0.45, H1 = 2.75, BAND = 0.35, F2 = FF + H1 + BAND, H2 = 2.5, E2 = F2 + H2;
-  const XL = -6.3, XR = 5.7, ZB = -6.6, ZF2 = 4.6, ZP = 4.2, ZG = 5.9, XG = -0.7, XW = 8.9, ZW = 5.4, ZWB = -1.2, CX = (XL + XR) / 2;
+  const XL = -6.3, XR = 5.7, ZB = -6.6, ZF2 = 4.6, ZP = 4.2, ZG = 5.9, XG = -1.05, XW = 8.9, ZW = 5.4, ZWB = -1.2, CX = (XL + XR) / 2;
   k.ground = demY; site(k);
   // foundations and slabs
   k.box('slab', m.concrete, XR - XL - 0.06, FF + 3.58, ZP - ZB - 0.03, CX, -3.6, (ZB + ZP) / 2);
   k.box('slab', m.concrete, XR - XG - 0.06, 3.6, ZG - ZP, (XG + XR) / 2, -3.6, (ZP + ZG) / 2 - 0.03);
   k.box('slab', m.concrete, XW - XR, 3.6, ZW - ZWB - 0.06, (XR + XW) / 2 - 0.03, -3.6, (ZWB + ZW) / 2);
   k.box('slab', m.concrete, XG - XL, 4.0, ZG - ZP, (XL + XG) / 2, -3.6, (ZP + ZG) / 2);
-  for (let i = 0; i < 3; i++) k.box('slab', m.concrete, 1.9, 0.135 * (3 - i), 0.34, -1.75, -0.02, ZG + 0.17 + i * 0.34);
+  for (let i = 0; i < 3; i++) k.box('slab', m.concrete, 1.8, 0.135 * (3 - i), 0.34, -2.0, -0.02, ZG + 0.17 + i * 0.34);
   // walls
   k.box('shell', m.siding, XR - XL, F2 - 0.15, ZP - ZB, CX, 0.15, (ZB + ZP) / 2);
   k.box('shell', m.siding, XR - XG, 3.33, ZG - ZP + 0.05, (XG + XR) / 2, 0.02, (ZP + ZG) / 2 - 0.025);
@@ -738,13 +763,15 @@ function buildModelHome(k, o) {
   const bays = [[-4.15, 3.7], [1.0, 3.8]];
   for (const [bx, bw] of bays) {
     k.box('shell', m.siding, bw, H2, 0.65, bx, F2, ZF2 + 0.3);
-    k.gable({ cx: bx, cz: (ZF2 + 0.65 + 1.5) / 2, ye: E2, L: ZF2 + 0.65 - 1.5, S: bw, pitch: 9 / 12, axis: 'z', ends: 'neg', endMat: m.siding, oh: 0.35, rake: 0.35 });
+    k.gable({ cx: bx, cz: (ZF2 + 0.65 + 1.5) / 2, ye: E2, L: ZF2 + 0.65 - 1.5, S: bw, pitch: 9 / 12, axis: 'z', ends: 'neg', endMat: m.shake, oh: 0.35, rake: 0.35 });
     for (const s of [-1, 1]) k.box('finish', m.trim, 0.16, H2, 0.16, bx + (s * bw) / 2, F2, ZF2 + 0.62);
     k.box('finish', m.trim, bw + 0.1, 0.22, 0.1, bx, E2 - 0.22, ZF2 + 0.66);
   }
   k.box('finish', m.trim, XR - XL + 0.08, 0.22, ZF2 - ZB + 0.08, CX, F2 - 0.11, (ZB + ZF2) / 2);
   for (const [x, z] of [[XL, ZB], [XR, ZB], [XR, ZF2], [XL, ZF2]]) k.box('finish', m.trim, 0.17, H2, 0.17, x, F2, z);
   for (const [x, z, y0, h] of [[XL, ZB, 0.15, F2 - 0.26], [XR, ZB, 0.15, F2 - 0.26], [XG, ZG, 0.04, 3.3], [XR, ZG, 0.04, 3.3], [XW, ZW, 0.04, 2.95], [XW, ZWB, 0.04, 2.95]]) k.box('finish', m.trim, 0.17, h, 0.17, x, y0, z);
+  k.frames.push({ x0: XL, x1: XR, z0: ZB, z1: ZP, y0: FF, h: H1 + BAND }, { x0: XG, x1: XR, z0: ZP, z1: ZG, y0: 0.02, h: 3.33 }, { x0: XR, x1: XW, z0: ZWB, z1: ZW, y0: 0.02, h: 2.98 }, { x0: XL, x1: XR, z0: ZB, z1: ZF2, y0: F2, h: H2 });
+  k.gables.unshift({ cx: CX, cz: (ZB + ZF2) / 2, ye: E2, L: XR - XL, S: ZF2 - ZB, pitch: 0.5, axis: 'x' });
   // main roof: gable end on the left, hip on the right
   const oh = 0.45, yE = E2 - oh * 0.5, zr = (ZB + ZF2) / 2, yr = E2 + ((ZF2 - ZB) / 2) * 0.5, x0 = XL - 0.35, x1 = XR + oh, zf = ZF2 + oh, zb = ZB - oh, xb = 2.6;
   roofFace(k, [[x0, yE, zf], [x1, yE, zf], [xb, yr, zr], [x0, yr, zr]], [0, 3]);
@@ -755,7 +782,7 @@ function buildModelHome(k, o) {
   const tri = new THREE.Shape(); tri.moveTo(-(ZF2 - ZB) / 2, 0); tri.lineTo((ZF2 - ZB) / 2, 0); tri.lineTo(0, yr - E2); tri.closePath();
   const eg = new THREE.ExtrudeGeometry(tri, { depth: 0.12, bevelEnabled: false }); eg.translate(0, 0, -0.06); eg.rotateY(Math.PI / 2); worldUV(eg);
   const gw = new THREE.Mesh(eg, m.siding); gw.position.set(XL + 0.06, E2, zr); k.reg(gw, 'shell');
-  for (const x of [-4.6, -2.9, -1.2, 0.5]) k.box('roof', m.dark, 0.3, 0.14, 0.3, x, yr - 0.52, zr - 1.3);
+  for (const x of [-4.6, -2.9, -1.2, 0.5]) k.box('finish', m.dark, 0.3, 0.14, 0.3, x, yr - 0.52, zr - 1.3);
   // gutters and downspouts
   k.box('finish', m.trim, x1 - x0, 0.11, 0.12, (x0 + x1) / 2, yE + 0.02, zb - 0.06);
   for (const [a, b] of [[-2.25, -0.95], [2.95, x1]]) k.box('finish', m.trim, b - a, 0.11, 0.12, (a + b) / 2, yE + 0.02, zf + 0.06);
@@ -770,15 +797,22 @@ function buildModelHome(k, o) {
   // porch
   k.box('posts', m.trim, XG - XL, 0.26, 0.22, (XL + XG) / 2, 3.08, ZG - 0.16);
   k.box('posts', m.trim, XG - XL, 0.1, ZG - ZP, (XL + XG) / 2, 3.24, (ZP + ZG) / 2);
-  for (const x of [XL + 0.2, -3.0]) k.column(x, ZG - 0.16, 0.4, 3.08, o.stone !== false);
+  for (const x of [XL + 0.2, -3.0]) k.column(x, ZG - 0.16, 0.4, 3.08, false);
   k.win(-4.6, FF + 1.5, ZP, 0, 1.8, 1.55, { cols: 2, shutters: true });
-  k.door(-1.85, FF, ZP, true);
+  k.door(-1.95, FF, ZP, true, [0.56, 1.05, 1.42]);
   k.box('stone', m.stone, 3.2, 0.95, 0.1, -4.7, 0.4, ZP + 0.05);
   // garage fronts
   k.garageDoor(2.2, 0.02, ZG, 4.9, false); k.garageDoor(7.25, 0.02, ZW, 2.7, false);
-  k.sconce(-0.48, 2.0, ZG); k.sconce(5.2, 2.0, ZG);
-  for (const [x, w, z] of [[XG + 0.21, 0.42, ZG], [5.2, 1.0, ZG], [8.72, 0.36, ZW]]) k.box('stone', m.stone, w, 1.15, 0.1, x, 0.0, z + 0.05);
-  k.box('stone', m.stone, 0.1, 1.15, ZG - ZP, XG - 0.05, 0.4, (ZP + ZG) / 2);
+  k.sconce(-0.45, 2.0, ZG); k.sconce(5.2, 2.0, ZG);
+  for (const [x, w, z] of [[XG + 0.4, 0.8, ZG], [5.2, 1.0, ZG]]) k.box('stone', m.stone, w, 1.3, 0.1, x, 0.0, z + 0.05);
+  k.box('stone', m.stone, 0.1, 1.3, ZG - ZP, XG - 0.05, 0.4, (ZP + ZG) / 2);
+  { // house number plaque
+    const pc = document.createElement('canvas'); pc.width = 32; pc.height = 128; const pg = pc.getContext('2d');
+    pg.fillStyle = '#232629'; pg.fillRect(0, 0, 32, 128); pg.fillStyle = '#f1f0ea'; pg.font = '700 21px Arial, sans-serif'; pg.textAlign = 'center';
+    '14960'.split('').forEach((d, i) => pg.fillText(d, 16, 26 + i * 23));
+    const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; const pm = new THREE.MeshStandardMaterial({ map: pt, roughness: 0.6 }); k.own.push(pt, pm);
+    const pl = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.02), [m.dark, m.dark, m.dark, m.dark, pm, m.dark]); pl.position.set(-0.84, 1.95, ZG + 0.012); k.reg(pl, 'finish');
+  }
   for (const x of [-0.45, 5.25]) {
     const g = new THREE.Group(), pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.42, 10), m.pot); pot.position.y = 0.21; g.add(pot);
     const leaf = new THREE.Mesh(blobGeo(0.3, 3), m.leafB); leaf.position.y = 0.55; g.add(leaf);
@@ -818,11 +852,11 @@ function buildModelHome(k, o) {
   const board = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.94, 0.05), [m.trim, m.trim, m.trim, m.trim, sm, m.trim]); board.position.y = 1.25; sign.add(board);
   for (const s of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.9, 0.09), m.dark); post.position.set(s * 0.68, 0.95, 0); sign.add(post); }
   sign.position.set(-6.3, demY(-6.3, 12.1), 12.1); sign.rotation.y = 0.3; k.reg(sign, 'green', k.root);
-  return { top: yr, E: E2, ZG, radius: 29.5, target: [1.0, 0.9, -2.6], shadow: 36, bottom: SITE.bottom };
+  return { top: yr, E: E2, ZG, radius: 29.5, target: [1.0, 0.9, -2.6], shadow: 36, bottom: SITE.bottom, slabRise: 1.9, roofLow: 2.5, real: true };
 }
 
 export const PALETTE = { siding: '#E7E3D8', trim: '#F5F3EC', roof: '#3B3F45', door: '#1D5FB8' };
-export const MODEL_PALETTE = { siding: '#B3AC9B', trim: '#F2EFE7', roof: '#8B8172', door: '#3A3B3D', garage: '#86796A', stone: '#f3e6d6' };
+export const MODEL_PALETTE = { siding: '#9C9E96', trim: '#F1F0EA', roof: '#67635E', door: '#2A2B2D', garage: '#5F5F5C', stone: '#e6e1d9' };
 const VIEWS = { front: [0, 0.2], corner: [-0.62, 0.34], right: [0.52, 0.3], hero: [0.27, 0.3], back: [Math.PI + 0.45, 0.36], above: [-0.5, 1.12] };
 
 export function createHomeView(el, opts = {}) {
@@ -831,7 +865,7 @@ export function createHomeView(el, opts = {}) {
   catch (e) { return null; }
   const state = { type: opts.type || 'ranch', garage: opts.garage || 3, stone: opts.stone !== false };
   const palette = Object.assign({}, PALETTE, opts.palette || {});
-  const desktopAO = !opts.build && opts.ao !== false && window.innerWidth >= 900 && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const desktopAO = opts.ao !== false && window.innerWidth >= 900 && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, desktopAO ? 1.5 : window.innerWidth < 720 ? 1.75 : 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -852,11 +886,11 @@ export function createHomeView(el, opts = {}) {
   catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; scene.add(catcher);
   const lampLights = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffc98a, 0, 11, 1.7); scene.add(l); return l; });
 
-  let composer = null;
+  let composer = null, gtao = null;
   if (desktopAO) {
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
     composer.addPass(new RenderPass(scene, camera));
-    const gtao = new GTAOPass(scene, camera, 4, 4); gtao.blendIntensity = 0.95;
+    gtao = new GTAOPass(scene, camera, 4, 4); gtao.blendIntensity = 0.95;
     gtao.updateGtaoMaterial({ radius: 1.5, distanceExponent: 1.3, thickness: 1.4, scale: 1.2, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
     composer.addPass(gtao); composer.addPass(new OutputPass());
@@ -868,7 +902,7 @@ export function createHomeView(el, opts = {}) {
   } : null;
   if (planes) {
     const clip = (list, p) => list.forEach((mt) => { mt.clippingPlanes = [p]; mt.clipShadows = true; });
-    clip([mats.lumber], planes.frame); clip([mats.siding, mats.batten], planes.shell);
+    clip([mats.lumber], planes.frame); clip([mats.siding, mats.batten, mats.shake], planes.shell);
     clip([mats.roof, mats.soffit], planes.roof); clip([mats.flat, mats.joint], planes.flat);
   }
   const cWrap = new THREE.Color('#eef0f1'), cSiding = new THREE.Color(palette.siding);
@@ -878,7 +912,7 @@ export function createHomeView(el, opts = {}) {
   function rebuild() {
     if (kit) { scene.remove(kit.root); kit.root.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); kit.own.forEach((x) => x.dispose()); }
     const walkout = state.type === 'reverse', real = state.type === 'model';
-    kit = new Kit(mats, real ? null : profileFor(walkout));
+    kit = new Kit(mats, real ? null : profileFor(walkout)); kit.building = !!opts.build;
     info = real ? buildModelHome(kit, state) : state.type === 'two' ? buildTwoStory(kit, state) : buildRanch(kit, { ...state, walkout });
     if (opts.build) addFraming(kit);
     (kit.layers.stone || []).forEach((o) => (o.visible = state.stone));
@@ -967,30 +1001,31 @@ export function createHomeView(el, opts = {}) {
 
   // ----- build sequence -----
   let buildT = 0, buildCur = 0;
-  const DAY = { az: -38, el: 44, warm: 0.1, night: 0 }, DUSK = { az: -70, el: 9, warm: 1, night: 0.86 };
+  const DAY = opts.day || { az: -38, el: 44, warm: 0.1, night: 0 }, DUSK = opts.dusk || { az: -70, el: 9, warm: 1, night: 0.86 };
   function applyBuild(t) {
     const L = kit.layers, each = (name, fn) => (L[name] || []).forEach(fn);
     each('stakes', (o) => (o.visible = t < 2.1));
     const sp = smooth(0.22, 0.85, t);
-    each('slab', (o) => { o.visible = sp > 0.001; o.position.y = o.userData.y0 - (1 - sp) * 0.36; });
+    each('slab', (o) => { o.visible = sp > 0.001; o.position.y = o.userData.y0 - (1 - sp) * (info.slabRise || 0.36); });
     planes.frame.constant = lerp(0.3, info.E + 0.1, smooth(1.0, 1.5, t));
     each('frame', (o) => (o.visible = t > 1.0 && t < 2.6));
     const tr = L.truss || [], tp = clamp((t - 1.45) / 0.5, 0, 1) * tr.length;
     tr.forEach((o, i) => { const kk = clamp(tp - i, 0, 1); o.visible = kk > 0 && t < 2.92; o.position.y = (1 - smooth(0, 1, kk)) * 1.6; });
     planes.shell.constant = lerp(0.3, info.top + 0.2, smooth(2.0, 2.5, t));
     each('shell', (o) => (o.visible = t > 2.0));
-    planes.roof.constant = lerp(info.E - 1.2, info.top + 0.6, smooth(2.45, 2.92, t));
+    planes.roof.constant = lerp(info.roofLow || info.E - 1.2, info.top + 0.6, smooth(2.45, 2.92, t));
     each('roof', (o) => (o.visible = t > 2.45));
     each('posts', (o) => (o.visible = t > 2.4));
     const pop = (name, a, b) => { const arr = L[name] || []; arr.forEach((o, i) => { const kk = smooth(a + ((b - a) * i) / arr.length, a + ((b - a) * i) / arr.length + 0.1, t); o.visible = kk > 0.001; o.scale.copy(o.userData.s0).multiplyScalar(lerp(0.4, 1, backOut(kk))); }); };
     pop('openings', 2.72, 3.0); pop('stone', 3.25, 3.45); pop('finish', 3.3, 3.5);
-    const sc = smooth(3.0, 3.45, t); mats.siding.color.copy(cWrap).lerp(cSiding, sc); mats.batten.color.copy(mats.siding.color);
+    const sc = smooth(3.0, 3.45, t); mats.siding.color.copy(cWrap).lerp(cSiding, sc); mats.batten.color.copy(mats.siding.color); mats.shake.color.copy(mats.siding.color);
     const sided = sc > 0.5;
     if (mats.siding.userData.sided !== sided) {
-      mats.siding.userData.sided = sided; mats.siding.map = sided ? textures().lap : null; mats.batten.map = sided ? textures().batten : null;
-      mats.siding.needsUpdate = mats.batten.needsUpdate = true;
+      mats.siding.userData.sided = sided; mats.siding.map = sided ? textures().lap : null; mats.batten.map = sided ? textures().batten : null; mats.shake.map = sided ? textures().shake : null;
+      mats.siding.needsUpdate = mats.batten.needsUpdate = mats.shake.needsUpdate = true;
     }
     planes.flat.constant = lerp(info.ZG - 0.2, PL.zf, smooth(3.4, 3.75, t));
+    if (kit.dirtPlanes) { const w = smooth(3.38, 3.86, t); kit.dirtPlanes[0].constant = -lerp(0, 22.8, w); kit.dirtPlanes[1].constant = lerp(0, -31, w); kit.layers.dirt[0].visible = w < 0.999; }
     each('flat', (o) => (o.visible = t > 3.4));
     const sod = smooth(3.55, 3.95, t); mats.grass.color.copy(cDirt).lerp(cGrass, sod); mats.grass.map = sod > 0.5 ? textures().grass : textures().concrete;
     const gr = L.green || []; gr.forEach((o, i) => { const kk = smooth(3.6 + (0.28 * i) / gr.length, 3.75 + (0.28 * i) / gr.length, t); o.visible = kk > 0.001; o.scale.copy(o.userData.s0).multiplyScalar(Math.max(0.001, backOut(kk))); });
@@ -1006,8 +1041,9 @@ export function createHomeView(el, opts = {}) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     if (opts.build) {
-      if (Math.abs(buildT - buildCur) > 0.0005) { buildCur += (buildT - buildCur) * Math.min(1, dt * 7); applyBuild(buildCur); }
-      azT = v0[0] + buildCur * 0.2 + azUser;
+      if (Math.abs(buildT - buildCur) > 0.0005) { buildCur += clamp((buildT - buildCur) * Math.min(1, dt * 8), -dt * 7, dt * 7); applyBuild(buildCur); }
+      if (gtao) gtao.enabled = buildCur >= 3.985;
+      azT = v0[0] + buildCur * (opts.spin == null ? 0.2 : opts.spin) + azUser;
     } else if (!userTouched && !reduce && !drag) {
       if (opts.sway) azT = v0[0] + opts.sway * Math.sin((now - t0) * 0.00028);
       else if (opts.autoRotate) azT += dt * 0.07;
@@ -1033,7 +1069,7 @@ export function createHomeView(el, opts = {}) {
     },
     paint(next) {
       Object.assign(palette, next);
-      mats.siding.color.set(palette.siding); mats.batten.color.set(palette.siding); cSiding.set(palette.siding);
+      mats.siding.color.set(palette.siding); mats.batten.color.set(palette.siding); mats.shake.color.set(palette.siding); cSiding.set(palette.siding);
       mats.trim.color.set(palette.trim); mats.soffit.color.set(palette.trim);
       mats.roof.color.set(palette.roof); mats.shutter.color.set(palette.roof).multiplyScalar(0.62); mats.door.color.set(palette.door);
       mats.garage.color.set(palette.garage || palette.trim); dirty = true;

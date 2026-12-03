@@ -6,6 +6,8 @@ const font = (pkg, file) => fs.readFileSync(`node_modules/@fontsource-variable/$
 const fonts = `@font-face{font-family:"Aleo";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,${font('aleo', 'aleo-latin-wght-normal.woff2')}) format("woff2")}
 @font-face{font-family:"Libre Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,${font('libre-franklin', 'libre-franklin-latin-wght-normal.woff2')}) format("woff2")}`;
 let html = fs.readFileSync('src/index.html', 'utf8');
+const leaflet = fs.readFileSync('node_modules/leaflet/dist/leaflet.css', 'utf8').replace(/url\(images\/[^)]+\)/g, 'none').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');
+html = html.replace('/*LEAFLET*/', () => leaflet);
 html = html.replace('/*FONTS*/', () => fonts).replace('/*SCRIPT*/', () => js.replace(/<\/script/g, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', html);
