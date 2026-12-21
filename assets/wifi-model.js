@@ -28,21 +28,21 @@ export const WALLS = [
 
 // label: where the name sits; tall: the same on phones, where the plan is turned
 export const ROOMS = [
-  { name: 'Reading room', x0: 0, z0: 0, x1: 17, z1: 12, label: [8.4, 11.05], tall: [10, 3.9] },
+  { name: 'Reading room', x0: 0, z0: 0, x1: 17, z1: 12, label: [8.4, 11.05], tall: [10.4, 3.7] },
   { name: 'Kids’ corner', x0: 0, z0: 12, x1: 9, z1: 20, label: [4.5, 13.1], tall: [8, 16.2] },
-  { name: 'Front desk', x0: 9, z0: 12, x1: 17, z1: 20, label: [15, 17.8], tall: [16.1, 16.9] },
+  { name: 'Front desk', x0: 9, z0: 12, x1: 17, z1: 20, label: [15, 17.8], tall: [16.2, 17.5] },
   { name: 'Hallway', x0: 17, z0: 0, x1: 19.4, z1: 20, quiet: true },
   { name: 'Meeting room', x0: 19.4, z0: 0, x1: 32, z1: 8, label: [25.8, 7.05], tall: [30.5, 4.05] },
   { name: 'Restrooms', x0: 19.4, z0: 8, x1: 24, z1: 13, service: true },
   { name: 'Network closet', x0: 24, z0: 8, x1: 27, z1: 13, service: true },
   { name: 'Break room', x0: 27, z0: 8, x1: 32, z1: 13, label: [29.6, 12.1], tall: [30.4, 10.55] },
   { name: 'Office', x0: 19.4, z0: 13, x1: 25.8, z1: 20, label: [22.6, 14.1], tall: [23.5, 16.2] },
-  { name: 'Computers', x0: 25.8, z0: 13, x1: 32, z1: 20, label: [28.9, 14.1], tall: [30.9, 16.75] },
+  { name: 'Computers', x0: 25.8, z0: 13, x1: 32, z1: 20, label: [29.8, 14.05], tall: [30.9, 16.75] },
 ];
 
 export const LAYOUTS = {
   bunched: [[11, 13.3], [15.2, 13], [18.2, 11.6], [18.2, 17.2]],
-  planned: [[8.4, 6.6], [12.4, 17], [25.8, 3.7], [28.6, 16.75]],
+  planned: [[8.7, 7], [14.8, 14.2], [22.1, 6.1], [28.1, 15.2]],
 };
 
 // Walls as line segments, split wherever there is a door or a window.
@@ -67,27 +67,34 @@ export const FIRST_METRE = 47;
 export const SLOPE = 30;
 export const GOOD = -67; // a common design target for voice and video calls
 
+// The same walls as plain numbers (start, direction, dB), which slow phones
+// get through much faster.
+const FLAT = new Float64Array(SEGMENTS.flatMap(([x0, z0, x1, z1, db]) => [x0, z0, x1 - x0, z1 - z0, db]));
+
 export function wallLoss(ax, az, bx, bz) {
   const rx = bx - ax;
   const rz = bz - az;
   let loss = 0;
-  for (const [x0, z0, x1, z1, db] of SEGMENTS) {
-    const sx = x1 - x0;
-    const sz = z1 - z0;
+  for (let i = 0; i < FLAT.length; i += 5) {
+    const sx = FLAT[i + 2];
+    const sz = FLAT[i + 3];
     const den = rx * sz - rz * sx;
-    if (Math.abs(den) < 1e-6) continue;
-    const qx = x0 - ax;
-    const qz = z0 - az;
+    if (den < 1e-6 && den > -1e-6) continue;
+    const qx = FLAT[i] - ax;
+    const qz = FLAT[i + 1] - az;
     const t = (qx * sz - qz * sx) / den;
+    if (t <= 0 || t >= 1) continue;
     const u = (qx * rz - qz * rx) / den;
-    if (t > 0 && t < 1 && u >= 0 && u < 1) loss += db;
+    if (u >= 0 && u < 1) loss += FLAT[i + 4];
   }
   return loss;
 }
 
 export function signalAt(x, z, aps) {
   let best = -120;
-  for (const [ax, az] of aps) {
+  for (let i = 0; i < aps.length; i += 1) {
+    const ax = aps[i][0];
+    const az = aps[i][1];
     const d = Math.max(1, Math.hypot(x - ax, z - az));
     const open = TX - FIRST_METRE - SLOPE * Math.log10(d);
     if (open > best) best = Math.max(best, open - wallLoss(ax, az, x, z));
@@ -97,13 +104,12 @@ export function signalAt(x, z, aps) {
 
 const SAMPLES = [];
 for (const r of ROOMS) {
-  if (r.service) continue;
   for (let x = r.x0 + 0.5; x < r.x1; x += 1) {
     for (let z = r.z0 + 0.5; z < r.z1; z += 1) SAMPLES.push([x, z, r.name]);
   }
 }
 
-// Share of the floor people use that gets a strong signal, 0 to 1.
+// Share of the whole floor that gets a strong signal, 0 to 1.
 export function coverage(aps) {
   let good = 0;
   for (const [x, z] of SAMPLES) if (signalAt(x, z, aps) >= GOOD) good += 1;

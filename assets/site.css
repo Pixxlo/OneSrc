@@ -7,12 +7,13 @@
 }
 
 :root {
-  --blue: #1f35d6;
-  --deep: #14229c;
-  --ink: #0d1340;
+  /* Old Glory Red and Old Glory Blue, the flag's official colors */
+  --red: #b31942;
+  --blue: #0a3161;
+  --deep: #051d40;
+  --ink: #071a36;
   --paper: #fff;
-  --coral: #ff6a4d;
-  --sky: #b4d9ff;
+  --sky: #c3daf5;
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   color-scheme: light;
 }
@@ -27,6 +28,14 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
+}
+
+a,
+button,
+label,
+summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -74,7 +83,7 @@ h2 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -98,8 +107,8 @@ h2 {
   padding: 0.95rem 1.5rem;
   border: 0;
   border-radius: 8px;
-  background: var(--coral);
-  color: var(--ink);
+  background: var(--red);
+  color: var(--paper);
   font: inherit;
   font-weight: 700;
   line-height: 1.2;
@@ -108,8 +117,16 @@ h2 {
   transition: background-color 0.15s, box-shadow 0.15s;
 }
 
+.btn:active,
+.menu:active,
+.switch label:active span,
+.topics label:active span,
+.unit summary:active {
+  filter: brightness(1.25);
+}
+
 .btn:hover {
-  background: #ff8269;
+  background: #cb2752;
 }
 
 .btn.quiet {
@@ -122,13 +139,28 @@ h2 {
   box-shadow: inset 0 0 0 2px var(--paper);
 }
 
-.btn.dark {
-  background: var(--ink);
-  color: var(--paper);
+.btn.light {
+  background: var(--paper);
+  color: var(--blue);
 }
 
-.btn.dark:hover {
-  background: #26307a;
+.btn.light:hover {
+  background: var(--sky);
+}
+
+/* Outlines show up white on the colored areas, and red buttons get a white
+   edge there, the way red and blue are kept apart on the flag. */
+.top :focus-visible,
+.hero :focus-visible,
+.about :focus-visible,
+.contact :focus-visible,
+.end :focus-visible {
+  outline-color: var(--paper);
+}
+
+.top .btn,
+.hero .btn:not(.quiet) {
+  box-shadow: inset 0 0 0 2px var(--paper);
 }
 
 /* Top bar ---------------------------------------------------------------- */
@@ -149,9 +181,25 @@ h2 {
 }
 
 .wordmark {
-  color: inherit;
-  font-size: 1.7rem;
+  display: inline-flex;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-decoration: none;
+}
+
+/* Blue O and S, red ne and rc, each with a white edge so they read on navy */
+.wordmark span {
+  -webkit-text-stroke: 0.11em var(--paper);
+  paint-order: stroke fill;
+}
+
+.wordmark .b {
+  color: #1d5cbd;
+}
+
+.wordmark .r {
+  color: var(--red);
 }
 
 .top nav {
@@ -242,19 +290,24 @@ h1 {
 }
 
 .grounds {
-  stroke: #5f78f5;
+  stroke: #3d6aa3;
   stroke-width: 1.25;
 }
 
 .furniture {
-  stroke: #0f1c8c;
-  stroke-opacity: 0.62;
+  stroke: var(--blue);
+  stroke-opacity: 0.66;
   stroke-width: 1.1;
 }
 
+.cable-back {
+  stroke: var(--paper);
+  stroke-width: 3.5;
+}
+
 .cable {
-  stroke: var(--coral);
-  stroke-width: 1.75;
+  stroke: var(--red);
+  stroke-width: 3.5;
   stroke-dasharray: 5 5;
   animation: flow 1.2s linear infinite;
 }
@@ -273,7 +326,7 @@ h1 {
 }
 
 .pane {
-  fill: #dcecff;
+  fill: #dfeafa;
   stroke: var(--ink);
   stroke-width: 1;
 }
@@ -335,8 +388,8 @@ h1 {
 }
 
 .ap::after {
-  inset: 18px;
-  background: var(--coral);
+  inset: 17px;
+  background: var(--red);
   box-shadow: none;
 }
 
@@ -349,8 +402,8 @@ h1 {
   cursor: grabbing;
 }
 
-.ap:focus-visible {
-  outline-color: var(--paper);
+.hero .ap:focus-visible {
+  outline-color: var(--red);
   outline-offset: -2px;
   border-radius: 50%;
 }
@@ -362,8 +415,8 @@ h1 {
   translate: -50% 0;
   padding: 0.25rem 0.65rem;
   border-radius: 6px;
-  background: var(--coral);
-  color: var(--ink);
+  background: var(--red);
+  color: var(--paper);
   font: 700 0.875rem/1.4 Archivo, sans-serif;
   white-space: nowrap;
 }
@@ -417,7 +470,7 @@ h1 {
 
 .switch :focus-visible + span,
 .topics :focus-visible + span {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--paper);
   outline-offset: 2px;
 }
 
@@ -461,6 +514,12 @@ h1 {
   max-width: 46rem;
   font-size: 0.9375rem;
   line-height: 1.5;
+}
+
+/* Five stripes between the blue field and the page */
+.stripes {
+  height: 3.75rem;
+  background: repeating-linear-gradient(var(--red) 0 0.75rem, var(--paper) 0.75rem 1.5rem);
 }
 
 /* Services --------------------------------------------------------------- */
@@ -516,7 +575,7 @@ h1 {
   position: absolute;
   inset-block: 1.4rem;
   width: 0.7rem;
-  background: repeating-linear-gradient(#3a4284 0 0.7rem, transparent 0 1.4rem);
+  background: repeating-linear-gradient(#35557f 0 0.7rem, transparent 0 1.4rem);
 }
 
 .rack::before {
@@ -539,7 +598,7 @@ h1 {
   height: 4.9rem;
   padding-inline: 1.1rem;
   border-radius: 4px;
-  background: var(--face, #26307a);
+  background: var(--face, #14447e);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.22);
   list-style: none;
   cursor: pointer;
@@ -596,12 +655,12 @@ h1 {
 }
 
 .unit[data-art='firewall'] {
-  --face: var(--coral);
+  --face: var(--red);
 }
 
 .unit[data-art='switch'],
 .unit[data-art='keyboard'] {
-  --face: #cfd6ea;
+  --face: #d8e2ef;
 }
 
 .unit[data-art='cables'] {
@@ -683,7 +742,8 @@ h1 {
 
 .contact {
   padding-block: clamp(4.5rem, 9vw, 8.5rem);
-  background: var(--coral);
+  background: var(--red);
+  color: var(--paper);
 }
 
 .contact-grid {
@@ -696,7 +756,7 @@ h1 {
 .next {
   margin-top: 2.25rem;
   padding-top: 1.1rem;
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--paper);
   max-width: 28rem;
 }
 
@@ -716,11 +776,6 @@ h1 {
 .contact a {
   color: inherit;
   text-underline-offset: 0.25em;
-}
-
-.contact :focus-visible,
-.contact :focus-visible + span {
-  outline-color: var(--ink);
 }
 
 .form {
@@ -749,8 +804,8 @@ h1 {
 .form textarea {
   display: block;
   width: 100%;
-  padding: 0.85rem 1rem;
-  border: 2px solid var(--ink);
+  padding: 0.95rem 1rem;
+  border: 0;
   border-radius: 8px;
   background: var(--paper);
   color: var(--ink);
@@ -775,15 +830,15 @@ h1 {
 .topics span {
   display: block;
   padding: 0.6rem 1rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--paper);
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .topics :checked + span {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--red);
 }
 
 .send {
@@ -894,6 +949,7 @@ h1 {
   .top nav a:not(.btn) {
     padding-block: 0.8rem;
     font-size: 1.2rem;
+    text-align: center;
   }
 
   .top nav .btn {
@@ -906,11 +962,41 @@ h1 {
     padding-block: 1.75rem 3.5rem;
   }
 
+  .hero-copy {
+    text-align: center;
+  }
+
+  .hero-copy > p {
+    margin-inline: auto;
+  }
+
+  .hero-copy .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 26rem;
+  }
+
+  .hero-copy .btn {
+    padding: 1rem 0.5rem;
+    text-align: center;
+  }
+
+  /* Room on both sides, so the front door isn't cut off by the screen */
   .plan {
-    width: min(100%, 23rem);
+    width: min(100% - 1.75rem, 23rem);
     margin-inline: auto;
     margin-top: 0.5rem;
     aspect-ratio: 20 / 32;
+  }
+
+  .switch legend {
+    width: 100%;
+    text-align: center;
+  }
+
+  .fine {
+    text-align: center;
+    text-wrap: balance;
   }
 
   .plan .tape {
@@ -952,21 +1038,20 @@ h1 {
   .unit summary,
   .unit[data-art='server'] summary {
     flex-direction: column;
-    align-items: flex-start;
     justify-content: center;
-    gap: 0.75rem;
+    gap: 0.9rem;
     height: auto;
-    padding: 0.85rem 0.85rem 0.95rem;
+    padding: 1rem 0.85rem 1.1rem;
   }
 
-  .unit summary svg {
-    height: 2.5rem;
-    width: auto;
-    max-width: 100%;
-  }
-
+  .unit summary svg,
   .unit[data-art='server'] summary svg {
-    height: 4rem;
+    width: min(100%, 17.5rem);
+    height: auto;
+  }
+
+  .unit > p {
+    text-align: center;
   }
 
   .about {
@@ -981,6 +1066,35 @@ h1 {
 
   .pair {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topics span {
+    padding: 0.75rem 0.25rem;
+    text-align: center;
+  }
+
+  .topics label:last-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .send .btn {
+    width: 100%;
+    padding-block: 1.1rem;
+  }
+
+  .status {
+    text-align: center;
+  }
+
+  .end .wrap {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 }
 

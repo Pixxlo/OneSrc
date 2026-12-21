@@ -20,7 +20,7 @@ document.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------------------
 // The rack: each front panel is drawn to match its service
 
-const ink = '#0d1340';
+const ink = '#071a36';
 const range = (count, fn) => Array.from({ length: count }, (_, i) => fn(i)).join('');
 const jack = (x, y, flip) => `<path d="M0 0h13v9h-2.6v2.4H8.4v1.8H4.6v-1.8H2.6V9H0z" fill="${ink}" transform="translate(${x} ${flip ? y + 13.2 : y})${flip ? ' scale(1 -1)' : ''}"/>`;
 const led = (x, y, color = '#fff') => `<circle class="led" cx="${x}" cy="${y}" r="1.9" fill="${color}"/>`;
@@ -33,29 +33,29 @@ const art = {
     ${range(8, (i) => jack(83 + i * 17.6, 20))}
     <g>${range(8, (i) => led(89.5 + i * 17.6, 13.5))}</g>`),
   switch: () => svg(268, 52, `
-    <g>${range(12, (i) => led(6.5 + i * 17 + Math.floor(i / 6) * 8, 4, '#1f35d6') + led(6.5 + i * 17 + Math.floor(i / 6) * 8, 48, '#1f35d6'))}</g>
+    <g>${range(12, (i) => led(6.5 + i * 17 + Math.floor(i / 6) * 8, 4, '#0a3161') + led(6.5 + i * 17 + Math.floor(i / 6) * 8, 48, '#0a3161'))}</g>
     ${range(12, (i) => jack(i * 17 + Math.floor(i / 6) * 8, 10, true) + jack(i * 17 + Math.floor(i / 6) * 8, 28))}
-    ${range(2, (i) => `<rect x="224" y="${10 + i * 18}" width="40" height="13" rx="2" fill="${ink}"/><rect x="227" y="${13 + i * 18}" width="34" height="7" rx="1" fill="#6a77b8"/>`)}`),
+    ${range(2, (i) => `<rect x="224" y="${10 + i * 18}" width="40" height="13" rx="2" fill="${ink}"/><rect x="227" y="${13 + i * 18}" width="34" height="7" rx="1" fill="#7094c4"/>`)}`),
   wifi: () => svg(204, 52, `
-    ${range(3, (i) => `<g transform="translate(${30 + i * 72} 26)"><circle r="25" fill="#fff"/><circle r="21" fill="none" stroke="#c4cdec" stroke-width="1.5"/><circle r="8.5" fill="none" stroke="#1f35d6" stroke-width="3"/></g>`)}`),
+    ${range(3, (i) => `<g transform="translate(${30 + i * 72} 26)"><circle r="25" fill="#fff"/><circle r="21" fill="none" stroke="#c6d5ea" stroke-width="1.5"/><circle r="8.5" fill="none" stroke="#0a3161" stroke-width="3"/></g>`)}`),
   monitor: () => svg(240, 52, `
-    <rect width="150" height="52" rx="4" fill="#070b2b"/>
-    ${range(23, (i) => `<rect x="${8 + i * 5.9}" y="${i === 14 ? 28 : 10}" width="3.6" height="${i === 14 ? 14 : 32}" rx="1" fill="${i === 14 ? '#ff6a4d' : '#b4d9ff'}"/>`)}
-    ${range(3, (i) => `<circle cx="${174 + i * 27}" cy="26" r="9" fill="#0d1340" stroke="#6a77b8" stroke-width="2"/>`)}
-    <circle cx="174" cy="26" r="4" fill="#ff6a4d"/>`),
+    <rect width="150" height="52" rx="4" fill="#03122b"/>
+    ${range(23, (i) => `<rect x="${8 + i * 5.9}" y="${i === 14 ? 28 : 10}" width="3.6" height="${i === 14 ? 14 : 32}" rx="1" fill="${i === 14 ? '#b31942' : '#c3daf5'}"/>`)}
+    ${range(3, (i) => `<circle cx="${174 + i * 27}" cy="26" r="9" fill="#071a36" stroke="#7094c4" stroke-width="2"/>`)}
+    <circle cx="174" cy="26" r="4" fill="#b31942"/>`),
   server: () => svg(280, 88, `
     ${range(8, (i) => {
       const x = (i % 4) * 70;
       const y = i < 4 ? 0 : 46;
-      return `<rect x="${x}" y="${y}" width="64" height="41" rx="3" fill="#0d1340"/><rect x="${x + 6}" y="${y + 6}" width="34" height="29" rx="2" fill="none" stroke="#6a77b8" stroke-width="2"/>${range(4, (k) => `<path d="M${x + 12} ${y + 12 + k * 6}h22" stroke="#6a77b8" stroke-width="2"/>`)}`;
+      return `<rect x="${x}" y="${y}" width="64" height="41" rx="3" fill="#071a36"/><rect x="${x + 6}" y="${y + 6}" width="34" height="29" rx="2" fill="none" stroke="#7094c4" stroke-width="2"/>${range(4, (k) => `<path d="M${x + 12} ${y + 12 + k * 6}h22" stroke="#7094c4" stroke-width="2"/>`)}`;
     })}
-    <g>${range(8, (i) => led((i % 4) * 70 + 53, (i < 4 ? 0 : 46) + 12, '#b4d9ff'))}</g>`),
+    <g>${range(8, (i) => led((i % 4) * 70 + 53, (i < 4 ? 0 : 46) + 12, '#c3daf5'))}</g>`),
   keyboard: () => svg(236, 52, `
-    ${[0, 1, 2].map((row) => range(13, (i) => `<rect x="${row * 4 + i * 17.4}" y="${row * 13.6}" width="14.6" height="11" rx="2" fill="${row === 1 && i === 5 ? '#ff6a4d' : ink}"/>`)).join('')}
+    ${[0, 1, 2].map((row) => range(13, (i) => `<rect x="${row * 4 + i * 17.4}" y="${row * 13.6}" width="14.6" height="11" rx="2" fill="${row === 1 && i === 5 ? '#b31942' : ink}"/>`)).join('')}
     <rect x="56" y="41" width="112" height="11" rx="2" fill="${ink}"/>
     ${range(3, (i) => `<rect x="${4 + i * 17.4}" y="41" width="14.6" height="11" rx="2" fill="${ink}"/><rect x="${172 + i * 17.4}" y="41" width="14.6" height="11" rx="2" fill="${ink}"/>`)}`),
   cables: () => svg(250, 52, `
-    ${[['#ff6a4d', 0], ['#fff', 1], ['#b4d9ff', 2], ['#ff6a4d', 3], ['#fff', 4]].map(([c, i]) => `<path d="M${10 + i * 22} 0v10c0 ${26 + i * 3} ${118 - i * 4} ${26 + i * 3} ${118 - i * 4} 0V0" transform="translate(${i * 4} 0)" fill="none" stroke="${ink}" stroke-width="9" stroke-opacity=".35"/><path d="M${10 + i * 22} 0v10c0 ${26 + i * 3} ${118 - i * 4} ${26 + i * 3} ${118 - i * 4} 0V0" transform="translate(${i * 4} 0)" fill="none" stroke="${c}" stroke-width="5.5"/>`).join('')}`),
+    ${[['#b31942', 0], ['#fff', 1], ['#c3daf5', 2], ['#b31942', 3], ['#fff', 4]].map(([c, i]) => `<path d="M${10 + i * 22} 0v10c0 ${26 + i * 3} ${118 - i * 4} ${26 + i * 3} ${118 - i * 4} 0V0" transform="translate(${i * 4} 0)" fill="none" stroke="${ink}" stroke-width="9" stroke-opacity=".35"/><path d="M${10 + i * 22} 0v10c0 ${26 + i * 3} ${118 - i * 4} ${26 + i * 3} ${118 - i * 4} 0V0" transform="translate(${i * 4} 0)" fill="none" stroke="${c}" stroke-width="5.5"/>`).join('')}`),
 };
 
 document.querySelectorAll('.unit').forEach((unit) => {
@@ -103,7 +103,7 @@ function drawChamber() {
         const v = 0.05 + 0.95 * facing * fall;
         const a = Math.min(1, v * 1.35);
         const b = Math.max(0, v - 0.62) * 1.5;
-        ctx.fillStyle = `rgb(${10 + a * 38 + b * 150} ${16 + a * 58 + b * 140} ${74 + a * 176 + b * 6})`;
+        ctx.fillStyle = `rgb(${4 + a * 22 + b * 175} ${20 + a * 74 + b * 130} ${46 + a * 124 + b * 75})`;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(x + ax * size, y + ay * size);

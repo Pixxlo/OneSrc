@@ -4,7 +4,7 @@
 
 import {
   W, D, WALLS, ROOMS, SEGMENTS, LAYOUTS, TX, FIRST_METRE, SLOPE, GOOD, coverage, signalAt,
-} from './wifi-model.js';
+} from './wifi-model.js?v=951ee084';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const hero = document.querySelector('.hero');
@@ -153,7 +153,8 @@ function grounds() {
 
 function cablePath([x, z], i) {
   const lane = CLOSET[0] - 0.45 + i * 0.3;
-  return line([[lane, CLOSET[1]], [lane, z], [x, z]], 'cable');
+  const path = [[lane, CLOSET[1]], [lane, z], [x, z]];
+  return line(path, 'cable-back') + line(path, 'cable');
 }
 
 let cableGroup;
@@ -190,8 +191,8 @@ function draw() {
 const RAYS = 12; // per access point, for soft edges behind walls
 const STRIPS = 10; // the sharp version is worked out a strip at a time
 const SHADE = {
-  ground: [0x1f, 0x35, 0xd6], dead: [0x14, 0x22, 0x9c], poor: [0x24, 0x3a, 0xcf], edge: [0x42, 0x62, 0xf2],
-  fine: [0x6c, 0x9f, 0xff], good: [0xa6, 0xd0, 0xff], best: [0xfa, 0xfd, 0xff],
+  ground: [0x0a, 0x31, 0x61], dead: [0x05, 0x1f, 0x45], poor: [0x12, 0x43, 0x80], edge: [0x2c, 0x6a, 0xb2],
+  fine: [0x7a, 0xae, 0xe8], good: [0xb6, 0xd5, 0xf7], best: [0xff, 0xff, 0xff],
 };
 const glsl = (c) => `vec3(${c.map((v) => (v / 255).toFixed(4)).join()})`;
 
@@ -403,12 +404,19 @@ function plain() {
     }
     return img;
   };
+  // Time a few points first, so a slow phone gets a coarser picture instead of
+  // a page that stops answering taps.
+  const began = performance.now();
+  for (let i = 0; i < 120; i += 1) color(i % W, (i * 7) % D);
+  const each = Math.max(0.0005, (performance.now() - began) / 120);
+  const within = (ms, least, most) => Math.min(most, Math.max(least, ms / each));
   const sizes = { quick: [1, 1], sharp: [1, 1] };
-  let strips = [];
+  let bands = [];
+  let row = 0;
   return {
     still: true,
     resize(w, h) {
-      for (const [name, points] of [['quick', 12000], ['sharp', 90000]]) {
+      for (const [name, points] of [['quick', within(24, 500, 12000)], ['sharp', within(1200, 4000, 90000)]]) {
         const cell = Math.sqrt((w * h) / points);
         sizes[name] = [Math.ceil(w / cell), Math.ceil(h / cell)];
       }
@@ -419,14 +427,18 @@ function plain() {
       [canvas.width, canvas.height] = [w, h];
       ctx.putImageData(img, 0, 0);
     },
-    sharpen(strip) {
+    // A few rows at a time, for no more than about 10 ms a frame.
+    sharpen(pass) {
       const [w, h] = sizes.sharp;
-      if (!strip) strips = [];
-      const from = Math.floor((h * strip) / STRIPS);
-      strips.push([rows(w, h, from, Math.floor((h * (strip + 1)) / STRIPS)), from]);
-      if (strip < STRIPS - 1) return false;
+      if (!pass) { bands = []; row = 0; }
+      const stop = performance.now() + 10;
+      do {
+        bands.push([rows(w, h, row, row + 1), row]);
+        row += 1;
+      } while (row < h && performance.now() < stop);
+      if (row < h) return false;
       [canvas.width, canvas.height] = [w, h];
-      strips.forEach(([img, y]) => ctx.putImageData(img, 0, y));
+      bands.forEach(([img, y]) => ctx.putImageData(img, 0, y));
       return true;
     },
     paint() {},
@@ -460,7 +472,7 @@ function update() {
     el.style.transform = `translate(${n(x)}px, ${n(y)}px)`;
   });
   if (cableGroup) cableGroup.innerHTML = aps.map(cablePath).join('');
-  const share = Math.round(coverage(aps) * 100);
+  const share = Math.floor(coverage(aps) * 100 + 0.01);
   if (share !== shown) {
     shown = share;
     meter.textContent = `${share}%`;
@@ -557,7 +569,7 @@ function fit() {
 
 let visible = true;
 let queued = 0;
-let strip = 0; // how much of the sharp version is done
+let pass = 0; // which piece of the sharp version is next; -1 once it's done
 
 function wake() {
   if (!queued && visible && !document.hidden) queued = requestAnimationFrame(frame);
@@ -568,13 +580,13 @@ function frame(now) {
   if (changed) {
     picture.quick();
     changed = false;
-    strip = 0;
-  } else if (strip < STRIPS && now - settled > 120) {
-    strip = picture.sharpen(strip) ? STRIPS : strip + 1;
+    pass = 0;
+  } else if (pass >= 0 && now - settled > 120) {
+    pass = picture.sharpen(pass) ? -1 : pass + 1;
   }
   const still = calm.matches || picture.still;
   picture.paint(still ? 0 : now / 1000);
-  if (!still || strip < STRIPS) wake();
+  if (!still || pass >= 0) wake();
 }
 
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(hero);
